@@ -1061,7 +1061,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 2042156156}
+      - m_Target: {fileID: 0}
         m_TargetAssemblyTypeName: MainMenu, Assembly-CSharp
         m_MethodName: QuitGame
         m_Mode: 1
@@ -1461,9 +1461,12 @@ MonoBehaviour:
   m_GameObject: {fileID: 2042156154}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: eb3bf78766e93e4488da4fee512287de, type: 3}
+  m_Script: {fileID: 11500000, guid: 3d96afea718770640aad1d92a81608f0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  mapSceneName: MainMapLevel
+  playButton: {fileID: 1333900949}
+  quitButton: {fileID: 1341452589}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
