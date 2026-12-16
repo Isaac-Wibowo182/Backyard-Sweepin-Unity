@@ -1,19 +1,18 @@
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class Game : MonoBehaviour
 {
-    public int width = 16;
-    public int height = 16;
-    public int mineCount = 32;
-
     public Board board;
-    private Cell[,] state;
-    private bool gameover;
 
-    private void OnValidate()
-    {
-        mineCount = Mathf.Clamp(mineCount, 0, width*height);
-    }
+    private int width;
+    private int height;
+    private int mineCount;
+    private Cell[,] state;
+    private bool minesPlaced;
+    private bool gameover;
+    private bool won;
 
     private void Awake()
     {
@@ -27,81 +26,91 @@ public class Game : MonoBehaviour
 
     private void NewGame()
     {
+        GameProgress.Level level = GameProgress.Levels[GameProgress.SelectedLevel - 1];
+        width = level.width;
+        height = level.height;
+        mineCount = level.mines;
+
         state = new Cell[width, height];
+        minesPlaced = false;
         gameover = false;
+        won = false;
 
         GenerateCells();
-        GenerateMines();
-        GenerateNumbers();
+        FitCamera();
 
-        Camera.main.transform.position = new Vector3(width / 2f, height / 2f, -10f);
+        board.tilemap.ClearAllTiles(); // the next level has a different size
         board.Draw(state);
     }
 
     private void GenerateCells()
     {
-        for(int x=0; x<width; x++)
+        for (int x = 0; x < width; x++)
         {
-            for(int y=0; y<height; y++)
+            for (int y = 0; y < height; y++)
             {
-                Cell cell = new Cell();
-                cell.position = new Vector3Int(x, y, 0);
-                cell.type = Cell.Type.Empty;
-                state[x, y] = cell;
+                state[x, y] = new Cell
+                {
+                    position = new Vector3Int(x, y, 0),
+                    type = Cell.Type.Empty
+                };
             }
         }
     }
 
-    private void GenerateMines()
+    // Zooms out far enough to show the whole board, with room for the text on top.
+    private void FitCamera()
     {
-        for(int i=0; i<mineCount; i++)
+        Camera cam = Camera.main;
+        float sizeForHeight = height / 2f + 1.5f;
+        float sizeForWidth = (width / 2f + 0.5f) / cam.aspect;
+
+        cam.orthographicSize = Mathf.Max(sizeForHeight, sizeForWidth);
+        cam.transform.position = new Vector3(width / 2f, height / 2f, -10f);
+    }
+
+    // Runs on the first reveal, so the first click and its neighbors are always safe.
+    private void GenerateMines(int safeX, int safeY)
+    {
+        List<Vector2Int> free = new List<Vector2Int>();
+
+        for (int x = 0; x < width; x++)
         {
-            int x = Random.Range(0, width);
-            int y = Random.Range(0, height);
-
-            while(state[x, y].type == Cell.Type.Mine)
+            for (int y = 0; y < height; y++)
             {
-                x++;
-
-                if(x >= width)
+                if (Mathf.Abs(x - safeX) > 1 || Mathf.Abs(y - safeY) > 1)
                 {
-                    x = 0;
-                    y++;
-
-                    if(y >= height)
-                    {
-                        y = 0;
-                    }
+                    free.Add(new Vector2Int(x, y));
                 }
             }
-
-            state[x, y].type = Cell.Type.Mine;
-            //state[x, y].revealed = true;
         }
+
+        for (int i = 0; i < mineCount && free.Count > 0; i++)
+        {
+            int index = Random.Range(0, free.Count);
+            Vector2Int p = free[index];
+            free.RemoveAt(index);
+            state[p.x, p.y].type = Cell.Type.Mine;
+        }
+
+        minesPlaced = true;
     }
 
     private void GenerateNumbers()
     {
-        for(int x=0; x<width; x++)
+        for (int x = 0; x < width; x++)
         {
-            for(int y=0; y<height; y++)
+            for (int y = 0; y < height; y++)
             {
-                Cell cell = state[x, y];
+                if (state[x, y].type == Cell.Type.Mine) continue;
 
-                if(cell.type == Cell.Type.Mine)
+                int count = CountMines(x, y);
+                state[x, y].number = count;
+
+                if (count > 0)
                 {
-                    continue;
+                    state[x, y].type = Cell.Type.Number;
                 }
-
-                cell.number = CountMines(x, y);
-
-                if(cell.number > 0)
-                {
-                    cell.type = Cell.Type.Number;
-                }
-                
-                state[x, y] = cell;
-                //cell.revealed = true;
             }
         }
     }
@@ -110,21 +119,15 @@ public class Game : MonoBehaviour
     {
         int count = 0;
 
-        for(int adjacentX = -1; adjacentX <= 1; adjacentX++)
+        for (int dx = -1; dx <= 1; dx++)
         {
-            for(int adjacentY = -1; adjacentY <= 1; adjacentY++)
+            for (int dy = -1; dy <= 1; dy++)
             {
-                if(adjacentX == 0 && adjacentY == 0)
-                {
-                    continue;
-                }
+                if (dx == 0 && dy == 0) continue;
 
-                int x = cellX + adjacentX;
-                int y = cellY + adjacentY;            
-
-                if(GetCell(x, y).type == Cell.Type.Mine)
+                if (GetCell(cellX + dx, cellY + dy).type == Cell.Type.Mine)
                 {
-                    count++; 
+                    count++;
                 }
             }
         }
@@ -134,120 +137,110 @@ public class Game : MonoBehaviour
 
     private void Update()
     {
-        if(Input.GetKeyDown(KeyCode.R))
+        if (Input.GetKeyDown(KeyCode.M))
+        {
+            SceneManager.LoadScene("MainMapLevel");
+        }
+        else if (Input.GetKeyDown(KeyCode.R))
         {
             NewGame();
         }
-
-        if(!gameover)
+        else if (!gameover)
         {
-            if(Input.GetMouseButtonDown(1))
+            if (Input.GetMouseButtonDown(1))
             {
                 Flag();
-            } else if(Input.GetMouseButtonDown(0))
+            }
+            else if (Input.GetMouseButtonDown(0))
             {
                 Reveal();
             }
         }
-        
+    }
+
+    private Vector3Int MouseCell()
+    {
+        Vector3 world = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+        return board.tilemap.WorldToCell(world);
     }
 
     private void Flag()
     {
-        Vector3 worldPosition = Camera.main.ScreenToWorldPoint(Input.mousePosition);
-        Vector3Int cellPosition = board.tilemap.WorldToCell(worldPosition);
-        Cell cell = GetCell(cellPosition.x, cellPosition.y);
+        Vector3Int p = MouseCell();
 
-        if(cell.type == Cell.Type.Invalid || cell.revealed)
-        {
-            return;
-        }
+        if (!IsValid(p.x, p.y) || state[p.x, p.y].revealed) return;
 
-        cell.flaged = !cell.flaged;
-        state[cellPosition.x, cellPosition.y] = cell;
+        state[p.x, p.y].flaged = !state[p.x, p.y].flaged;
         board.Draw(state);
     }
 
     private void Reveal()
     {
-        Vector3 worldPosition = Camera.main.ScreenToWorldPoint(Input.mousePosition);
-        Vector3Int cellPosition = board.tilemap.WorldToCell(worldPosition);
-        Cell cell = GetCell(cellPosition.x, cellPosition.y);
+        Vector3Int p = MouseCell();
 
-        if(cell.type == Cell.Type.Invalid || cell.revealed || cell.flaged)
+        if (!IsValid(p.x, p.y) || state[p.x, p.y].revealed || state[p.x, p.y].flaged) return;
+
+        if (!minesPlaced)
         {
-            return;
+            GenerateMines(p.x, p.y);
+            GenerateNumbers();
         }
 
-        switch(cell.type)
+        if (state[p.x, p.y].type == Cell.Type.Mine)
         {
-            case Cell.Type.Empty:
-                Flood(cellPosition.x, cellPosition.y);
-                CheckWinCondition();
-                break;
-            case Cell.Type.Mine:
-                Explode(cell);
-                break;
-            default:
-                cell.revealed = true;
-                state[cellPosition.x, cellPosition.y] = cell;
-                break;
+            Explode(p.x, p.y);
         }
-        
-        board.Draw(state);
-
-        if (!gameover)
+        else
         {
+            Flood(p.x, p.y);
             CheckWinCondition();
         }
+
+        board.Draw(state);
     }
 
-    private void Flood(int cellX, int cellY)
+    // Reveals a cell; empty cells also open their neighbors. Uses a stack instead of recursion.
+    private void Flood(int startX, int startY)
     {
-        if (!isValid(cellX, cellY)) return;
+        Stack<Vector2Int> pending = new Stack<Vector2Int>();
+        pending.Push(new Vector2Int(startX, startY));
 
-        Cell cell = state[cellX, cellY];
-
-        if (cell.revealed || cell.flaged || cell.type == Cell.Type.Mine)
+        while (pending.Count > 0)
         {
-            return;
-        }
+            Vector2Int p = pending.Pop();
 
-        state[cellX, cellY].revealed = true;
+            if (!IsValid(p.x, p.y)) continue;
 
-        if (state[cellX, cellY].type == Cell.Type.Empty)
-        {
-            for(int adjacentX = -1; adjacentX <= 1; adjacentX++)
+            Cell cell = state[p.x, p.y];
+
+            if (cell.revealed || cell.flaged || cell.type == Cell.Type.Mine) continue;
+
+            state[p.x, p.y].revealed = true;
+
+            if (cell.type != Cell.Type.Empty) continue;
+
+            for (int dx = -1; dx <= 1; dx++)
             {
-                for(int adjacentY = -1; adjacentY <= 1; adjacentY++)
+                for (int dy = -1; dy <= 1; dy++)
                 {
-                    if (adjacentX == 0 && adjacentY == 0) continue;
-
-                    Flood(cellX + adjacentX, cellY + adjacentY);
+                    pending.Push(new Vector2Int(p.x + dx, p.y + dy));
                 }
             }
         }
     }
 
-    private void Explode(Cell cell)
+    private void Explode(int hitX, int hitY)
     {
-        Debug.Log("Game Over!");
         gameover = true;
+        state[hitX, hitY].exploded = true;
 
-        cell.revealed = true;
-        cell.exploded = true;
-        state[cell.position.x, cell.position.y] = cell;
-
-        for(int x=0; x<width; x++)
+        for (int x = 0; x < width; x++)
         {
-            for(int y=0; y<height; y++)
+            for (int y = 0; y < height; y++)
             {
-                cell = state[x, y];
-
-                if(cell.type == Cell.Type.Mine)
+                if (state[x, y].type == Cell.Type.Mine)
                 {
-                    cell.revealed = true;
-                    state[x, y] = cell;
+                    state[x, y].revealed = true;
                 }
             }
         }
@@ -255,49 +248,75 @@ public class Game : MonoBehaviour
 
     private void CheckWinCondition()
     {
-        for(int x=0; x<width; x++)
+        foreach (Cell cell in state)
         {
-            for(int y=0; y<height; y++)
-            {
-                Cell cell = state[x, y];
-
-                if(cell.type != Cell.Type.Mine && !cell.revealed)
-                {
-                    return;
-                }
-            }
+            if (cell.type != Cell.Type.Mine && !cell.revealed) return;
         }
 
-        Debug.Log("You Win!");
         gameover = true;
+        won = true;
+        GameProgress.Complete(GameProgress.SelectedLevel);
 
-        for(int x=0; x<width; x++)
+        for (int x = 0; x < width; x++)
         {
-            for(int y=0; y<height; y++)
+            for (int y = 0; y < height; y++)
             {
-                Cell cell = state[x, y];
-
-                if(cell.type == Cell.Type.Mine)
+                if (state[x, y].type == Cell.Type.Mine)
                 {
-                    cell.flaged = true;
-                    state[x, y] = cell;
-               }
+                    state[x, y].flaged = true;
+                }
             }
         }
     }
 
     private Cell GetCell(int x, int y)
     {
-        if(isValid(x, y))
-        {
-            return state[x, y];
-        } else {
-            return new Cell();
-        }
+        return IsValid(x, y) ? state[x, y] : new Cell();
     }
 
-    private bool isValid(int x, int y)
+    private bool IsValid(int x, int y)
     {
         return x >= 0 && x < width && y >= 0 && y < height;
+    }
+
+    // Temporary UI until you build a Canvas.
+    private void OnGUI()
+    {
+        if (state == null) return;
+
+        int flags = 0;
+        foreach (Cell cell in state)
+        {
+            if (cell.flaged) flags++;
+        }
+
+        int font = Mathf.Max(14, Screen.height / 30);
+        GUI.skin.label.fontSize = font;
+        GUI.skin.button.fontSize = font;
+
+        GUI.Label(new Rect(10, 5, Screen.width, font * 2),
+            $"Level {GameProgress.SelectedLevel}   Mines left: {mineCount - flags}   [R] Restart  [M] Map");
+
+        if (!gameover) return;
+
+        float w = font * 12;
+        float h = font * 2.5f;
+        float x = (Screen.width - w) / 2f;
+        float y = Screen.height / 2f - h;
+        bool hasNext = won && GameProgress.SelectedLevel < GameProgress.Levels.Length;
+        string label = won ? (hasNext ? "You win! Next level" : "All levels clear!") : "Boom! Try again";
+
+        if (GUI.Button(new Rect(x, y, w, h), label))
+        {
+            if (hasNext) GameProgress.SelectedLevel++;
+
+            if (won && !hasNext) SceneManager.LoadScene("MainMapLevel");
+            else NewGame();
+        }
+
+        if (GUI.Button(new Rect(x, y + h + 10, w, h), "Back to map"))
+        {
+            SceneManager.LoadScene("MainMapLevel");
+        }
     }
 }

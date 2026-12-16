@@ -9,6 +9,9 @@ EditorBuildSettings:
     path: Assets/Scenes/MainMenu.unity
     guid: 75704c2ef4c4a814794589054f687176
   - enabled: 1
+    path: Assets/Scenes/MainMapLevel.unity
+    guid: 7fd04dae46e8e1d478e994083bfa5fc5
+  - enabled: 1
     path: Assets/Scenes/MainGameLevel.unity
     guid: 8c9cfa26abfee488c85f1582747f6a02
   m_configObjects: {}

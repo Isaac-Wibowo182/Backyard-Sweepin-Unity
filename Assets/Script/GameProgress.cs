@@ -1,0 +1,46 @@
+using UnityEngine;
+
+// Level settings and save data, shared by the map and the game scene.
+public static class GameProgress
+{
+    public struct Level
+    {
+        public int width, height, mines;
+
+        public Level(int width, int height, int mines)
+        {
+            this.width = width;
+            this.height = height;
+            this.mines = mines;
+        }
+    }
+
+    public static readonly Level[] Levels =
+    {
+        new Level(8, 8, 8),     // 1
+        new Level(10, 9, 13),   // 2
+        new Level(12, 10, 18),  // 3
+        new Level(14, 12, 27),  // 4
+        new Level(16, 13, 35),  // 5
+        new Level(18, 14, 44),  // 6
+        new Level(22, 15, 60),  // 7
+        new Level(26, 16, 83),  // 8
+    };
+
+    private const string Key = "HighestCompleted";
+
+    // Set by the map before it loads the game scene.
+    public static int SelectedLevel = 1;
+
+    public static int Completed => PlayerPrefs.GetInt(Key, 0);
+    public static int Unlocked => Mathf.Clamp(Completed + 1, 1, Levels.Length);
+
+    public static void Complete(int level)
+    {
+        if (level > Completed)
+        {
+            PlayerPrefs.SetInt(Key, level);
+            PlayerPrefs.Save();
+        }
+    }
+}

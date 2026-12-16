@@ -41,3 +41,15 @@ TagManager:
   - name: Default
     uniqueID: 0
     locked: 0
+  - name: Ground
+    uniqueID: 1178856377
+    locked: 0
+  - name: Minefield
+    uniqueID: 2090933715
+    locked: 0
+  - name: Decoration
+    uniqueID: 1470033871
+    locked: 0
+  - name: Level
+    uniqueID: 2679434207
+    locked: 0
