@@ -1,10 +1,20 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.Tilemaps;
 
 public class Game : MonoBehaviour
 {
     public Board board;
+    public Tilemap background; // drag Grid > Tilemap here
+
+    // Share of the screen height kept free for the HUD.
+    private const float TopSpace = 0.15f;
+    private const float BottomSpace = 0.12f;
+
+    public int MinesLeft { get; private set; }
+
+    private float fittedAspect;
 
     private int width;
     private int height;
@@ -17,6 +27,7 @@ public class Game : MonoBehaviour
     private void Awake()
     {
         board = GetComponentInChildren<Board>();
+        board.GetComponent<TilemapRenderer>().sortingOrder = 1; // above the grass
     }
 
     private void Start()
@@ -37,6 +48,10 @@ public class Game : MonoBehaviour
         won = false;
 
         GenerateCells();
+        MinesLeft = mineCount;
+
+        // Center the board on (0, 0), where the background is painted.
+        transform.position = new Vector3(-(width / 2), -(height / 2), 0f);
         FitCamera();
 
         board.tilemap.ClearAllTiles(); // the next level has a different size
@@ -58,15 +73,40 @@ public class Game : MonoBehaviour
         }
     }
 
-    // Zooms out far enough to show the whole board, with room for the text on top.
+    // Fits the board into the space between the top bar and the mine counter.
     private void FitCamera()
     {
         Camera cam = Camera.main;
-        float sizeForHeight = height / 2f + 1.5f;
+        float freeShare = 1f - TopSpace - BottomSpace;
+        float sizeForHeight = (height + 0.5f) / (2f * freeShare);
         float sizeForWidth = (width / 2f + 0.5f) / cam.aspect;
+        float size = Mathf.Max(sizeForHeight, sizeForWidth);
 
-        cam.orthographicSize = Mathf.Max(sizeForHeight, sizeForWidth);
-        cam.transform.position = new Vector3(width / 2f, height / 2f, -10f);
+        Vector3 center = transform.position + new Vector3(width / 2f, height / 2f, 0f);
+        cam.orthographicSize = size;
+        cam.transform.position = new Vector3(center.x, center.y + (TopSpace - BottomSpace) * size, -10f);
+
+        fittedAspect = cam.aspect;
+        FillBackground(cam);
+    }
+
+    // Repeats the grass tile so no empty color shows around large boards.
+    private void FillBackground(Camera cam)
+    {
+        if (background == null) return;
+
+        TileBase grass = background.GetTile(Vector3Int.zero);
+        float halfHeight = cam.orthographicSize;
+        float halfWidth = halfHeight * cam.aspect;
+        Vector3 c = cam.transform.position;
+
+        for (int x = Mathf.FloorToInt(c.x - halfWidth); x < c.x + halfWidth; x++)
+        {
+            for (int y = Mathf.FloorToInt(c.y - halfHeight); y < c.y + halfHeight; y++)
+            {
+                background.SetTile(new Vector3Int(x, y, 0), grass);
+            }
+        }
     }
 
     // Runs on the first reveal, so the first click and its neighbors are always safe.
@@ -137,6 +177,11 @@ public class Game : MonoBehaviour
 
     private void Update()
     {
+        if (Camera.main.aspect != fittedAspect) FitCamera();
+
+        // The stopwatch runs from the first dig until the level ends.
+        if (minesPlaced && !gameover) GameProgress.AddTime(Time.deltaTime);
+
         if (Input.GetKeyDown(KeyCode.M))
         {
             SceneManager.LoadScene("MainMapLevel");
@@ -171,6 +216,7 @@ public class Game : MonoBehaviour
         if (!IsValid(p.x, p.y) || state[p.x, p.y].revealed) return;
 
         state[p.x, p.y].flaged = !state[p.x, p.y].flaged;
+        MinesLeft += state[p.x, p.y].flaged ? -1 : 1;
         board.Draw(state);
     }
 
@@ -192,16 +238,18 @@ public class Game : MonoBehaviour
         }
         else
         {
-            Flood(p.x, p.y);
+            GameProgress.AddDug(Flood(p.x, p.y));
             CheckWinCondition();
         }
 
         board.Draw(state);
+        GameProgress.Save();
     }
 
     // Reveals a cell; empty cells also open their neighbors. Uses a stack instead of recursion.
-    private void Flood(int startX, int startY)
+    private int Flood(int startX, int startY)
     {
+        int dug = 0;
         Stack<Vector2Int> pending = new Stack<Vector2Int>();
         pending.Push(new Vector2Int(startX, startY));
 
@@ -216,6 +264,7 @@ public class Game : MonoBehaviour
             if (cell.revealed || cell.flaged || cell.type == Cell.Type.Mine) continue;
 
             state[p.x, p.y].revealed = true;
+            dug++;
 
             if (cell.type != Cell.Type.Empty) continue;
 
@@ -227,6 +276,8 @@ public class Game : MonoBehaviour
                 }
             }
         }
+
+        return dug;
     }
 
     private void Explode(int hitX, int hitY)
@@ -255,6 +306,7 @@ public class Game : MonoBehaviour
 
         gameover = true;
         won = true;
+        MinesLeft = 0;
         GameProgress.Complete(GameProgress.SelectedLevel);
 
         for (int x = 0; x < width; x++)
@@ -279,25 +331,18 @@ public class Game : MonoBehaviour
         return x >= 0 && x < width && y >= 0 && y < height;
     }
 
-    // Temporary UI until you build a Canvas.
+    private void OnDisable()
+    {
+        GameProgress.Save(); // keeps the time when leaving the level
+    }
+
+    // Temporary end-of-level buttons.
     private void OnGUI()
     {
-        if (state == null) return;
-
-        int flags = 0;
-        foreach (Cell cell in state)
-        {
-            if (cell.flaged) flags++;
-        }
+        if (!gameover) return;
 
         int font = Mathf.Max(14, Screen.height / 30);
-        GUI.skin.label.fontSize = font;
         GUI.skin.button.fontSize = font;
-
-        GUI.Label(new Rect(10, 5, Screen.width, font * 2),
-            $"Level {GameProgress.SelectedLevel}   Mines left: {mineCount - flags}   [R] Restart  [M] Map");
-
-        if (!gameover) return;
 
         float w = font * 12;
         float h = font * 2.5f;

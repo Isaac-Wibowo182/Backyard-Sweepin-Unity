@@ -35,6 +35,14 @@ public static class GameProgress
     public static int Completed => PlayerPrefs.GetInt(Key, 0);
     public static int Unlocked => Mathf.Clamp(Completed + 1, 1, Levels.Length);
 
+    // Totals shown on the HUD, across all levels.
+    public static int TotalDug => PlayerPrefs.GetInt("TotalDug", 0);
+    public static float TotalTime => PlayerPrefs.GetFloat("TotalTime", 0f);
+
+    public static void AddDug(int amount) => PlayerPrefs.SetInt("TotalDug", TotalDug + amount);
+    public static void AddTime(float seconds) => PlayerPrefs.SetFloat("TotalTime", TotalTime + seconds);
+    public static void Save() => PlayerPrefs.Save();
+
     public static void Complete(int level)
     {
         if (level > Completed)
