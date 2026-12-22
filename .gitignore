@@ -7,3 +7,5 @@
 [Uu]ser[Ss]ettings/
 ProjectSettings/ProjectVersion.txt
 MemoryCaptures/
+*.csproj
+*.sln
