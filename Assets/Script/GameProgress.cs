@@ -43,6 +43,16 @@ public static class GameProgress
     public static void AddTime(float seconds) => PlayerPrefs.SetFloat("TotalTime", TotalTime + seconds);
     public static void Save() => PlayerPrefs.Save();
 
+    // Wipes the run. Volume settings are kept.
+    public static void ResetRun()
+    {
+        PlayerPrefs.DeleteKey(Key);
+        PlayerPrefs.DeleteKey("TotalDug");
+        PlayerPrefs.DeleteKey("TotalTime");
+        SelectedLevel = 1;
+        PlayerPrefs.Save();
+    }
+
     public static void Complete(int level)
     {
         if (level > Completed)

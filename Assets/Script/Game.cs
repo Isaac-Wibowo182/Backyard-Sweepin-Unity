@@ -13,6 +13,14 @@ public class Game : MonoBehaviour
     private const float BottomSpace = 0.12f;
 
     public int MinesLeft { get; private set; }
+    public bool Lost => gameover && !won;
+
+    private int levelDug;
+    private float levelTime;
+    private int endDug;
+    private float endTime;
+    private int endLevel;
+    private int endCleared;
 
     private float fittedAspect;
 
@@ -32,6 +40,12 @@ public class Game : MonoBehaviour
 
     private void Start()
     {
+        if (background == null)
+        {
+            GameObject grass = GameObject.Find("Grid/Tilemap");
+            if (grass != null) background = grass.GetComponent<Tilemap>();
+        }
+
         NewGame();
     }
 
@@ -46,6 +60,8 @@ public class Game : MonoBehaviour
         minesPlaced = false;
         gameover = false;
         won = false;
+        levelDug = 0;
+        levelTime = 0f;
 
         GenerateCells();
         MinesLeft = mineCount;
@@ -180,15 +196,17 @@ public class Game : MonoBehaviour
         if (Camera.main.aspect != fittedAspect) FitCamera();
 
         // The stopwatch runs from the first dig until the level ends.
-        if (minesPlaced && !gameover) GameProgress.AddTime(Time.deltaTime);
+        if (Popups.IsOpen) return; // paused while a menu is up
+
+        if (minesPlaced && !gameover)
+        {
+            GameProgress.AddTime(Time.deltaTime);
+            levelTime += Time.deltaTime;
+        }
 
         if (Input.GetKeyDown(KeyCode.M))
         {
             SceneManager.LoadScene("MainMapLevel");
-        }
-        else if (Input.GetKeyDown(KeyCode.R))
-        {
-            NewGame();
         }
         else if (!gameover)
         {
@@ -217,6 +235,7 @@ public class Game : MonoBehaviour
 
         state[p.x, p.y].flaged = !state[p.x, p.y].flaged;
         MinesLeft += state[p.x, p.y].flaged ? -1 : 1;
+        AudioManager.Play(state[p.x, p.y].flaged ? "flag" : "unflag");
         board.Draw(state);
     }
 
@@ -235,11 +254,17 @@ public class Game : MonoBehaviour
         if (state[p.x, p.y].type == Cell.Type.Mine)
         {
             Explode(p.x, p.y);
+            EndLevel();
         }
         else
         {
-            GameProgress.AddDug(Flood(p.x, p.y));
+            int dug = Flood(p.x, p.y);
+            levelDug += dug;
+            GameProgress.AddDug(dug);
             CheckWinCondition();
+
+            if (won) EndLevel();
+            else AudioManager.Play(dug > 1 ? "sweep" : "dig");
         }
 
         board.Draw(state);
@@ -336,32 +361,69 @@ public class Game : MonoBehaviour
         GameProgress.Save(); // keeps the time when leaving the level
     }
 
-    // Temporary end-of-level buttons.
-    private void OnGUI()
+    // Stores the numbers for the card. A loss wipes the run straight away.
+    private void EndLevel()
     {
-        if (!gameover) return;
+        endDug = GameProgress.TotalDug;
+        endTime = GameProgress.TotalTime;
+        endLevel = GameProgress.SelectedLevel;
+        endCleared = GameProgress.Completed;
 
-        int font = Mathf.Max(14, Screen.height / 30);
-        GUI.skin.button.fontSize = font;
+        if (!won) GameProgress.ResetRun();
 
-        float w = font * 12;
-        float h = font * 2.5f;
-        float x = (Screen.width - w) / 2f;
-        float y = Screen.height / 2f - h;
-        bool hasNext = won && GameProgress.SelectedLevel < GameProgress.Levels.Length;
-        string label = won ? (hasNext ? "You win! Next level" : "All levels clear!") : "Boom! Try again";
+        AudioManager.Play(won ? "win" : "boom");
+        Invoke(nameof(ShowResult), 1f); // short pause to see the board
+    }
 
-        if (GUI.Button(new Rect(x, y, w, h), label))
+    private void ShowResult()
+    {
+        Popups popups = FindObjectOfType<Popups>();
+        if (popups == null) return;
+
+        System.Action toMap = () => SceneManager.LoadScene("MainMapLevel");
+        System.Action toMenu = () => SceneManager.LoadScene("MainMenu");
+        System.Action newRun = Popups.StartNewRun;
+
+        if (!won)
         {
-            if (hasNext) GameProgress.SelectedLevel++;
-
-            if (won && !hasNext) SceneManager.LoadScene("MainMapLevel");
-            else NewGame();
+            popups.ShowResult("GAME OVER", Popups.Red, new[]
+            {
+                ("Total dug", endDug.ToString(), Popups.Blue),
+                ("Total time", Clock(endTime), Popups.Orange),
+                ("Level reached", endLevel.ToString(), Popups.Orange),
+                ("Levels cleared", endCleared.ToString(), Popups.Green),
+            }, board.tileMine.sprite, new[]
+            {
+                ("New Run", Popups.Red, newRun),
+                ("Main Menu", Popups.Red, toMenu),
+            });
+            return;
         }
 
-        if (GUI.Button(new Rect(x, y + h + 10, w, h), "Back to map"))
+        bool hasNext = endLevel < GameProgress.Levels.Length;
+        System.Action next = () =>
         {
-            SceneManager.LoadScene("MainMapLevel");
-        }
+            GameProgress.SelectedLevel = endLevel + 1;
+            SceneManager.LoadScene("MainGameLevel");
+        };
+
+        popups.ShowResult(hasNext ? "YOU WIN!" : "RUN COMPLETE!", Popups.Orange, new[]
+        {
+            ("Level", endLevel.ToString(), Popups.Orange),
+            ("Dug this level", levelDug.ToString(), Popups.Blue),
+            ("Total dug", endDug.ToString(), Popups.Blue),
+            ("Level time", Clock(levelTime), Popups.Green),
+            ("Total time", Clock(endTime), Popups.Green),
+        }, null, new[]
+        {
+            (hasNext ? "Next Level" : "New Run", Popups.Red, hasNext ? next : newRun),
+            (hasNext ? "Return to Map" : "Main Menu", Popups.Blue, hasNext ? toMap : toMenu),
+        });
+    }
+
+    private static string Clock(float time)
+    {
+        int seconds = (int)time;
+        return $"{seconds / 60:00}:{seconds % 60:00}";
     }
 }
