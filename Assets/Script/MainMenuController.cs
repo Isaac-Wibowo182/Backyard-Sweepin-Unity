@@ -63,10 +63,10 @@ public class MainMenuController : MonoBehaviour
 
         isLoading = true;
 
-        if (GameSession.Instance != null)
-        {
-            GameSession.Instance.ResetRun(); // new run = tiles dug back to 0
-        }
+        //if (GameSession.Instance != null)
+        //{
+        //    GameSession.Instance.ResetRun(); // new run = tiles dug back to 0
+        //}
 
         SceneManager.LoadScene(mapSceneName);
     }

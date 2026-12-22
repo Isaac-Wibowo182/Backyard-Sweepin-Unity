@@ -1268,6 +1268,8 @@ MonoBehaviour:
   levelText: {fileID: 1988573074}
   mapButton: {fileID: 275096257}
   mapSceneName: MainMapLevel
+  lastShownSeconds: -1
+  isLoading: 0
 --- !u!1 &890346599
 GameObject:
   m_ObjectHideFlags: 0
