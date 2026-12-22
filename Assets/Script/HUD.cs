@@ -14,7 +14,7 @@ public class HUD : MonoBehaviour
 
     private void Start()
     {
-        game = FindObjectOfType<Game>();
+        game = FindAnyObjectByType<Game>();
 
         foreach (GameObject item in gameOnly)
         {

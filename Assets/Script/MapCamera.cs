@@ -21,7 +21,7 @@ public class MapCamera : MonoBehaviour
         float top = float.MinValue;
 
         // Measure the painted map, so any map size works.
-        foreach (Tilemap map in FindObjectsOfType<Tilemap>())
+        foreach (Tilemap map in FindObjectsByType<Tilemap>())
         {
             if (map.GetUsedTilesCount() == 0) continue;
 
