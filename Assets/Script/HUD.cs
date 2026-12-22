@@ -1,6 +1,5 @@
 using TMPro;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 public class HUD : MonoBehaviour
 {
@@ -36,11 +35,11 @@ public class HUD : MonoBehaviour
 
     public void OpenMap()
     {
-        SceneManager.LoadScene("MainMapLevel");
+        SceneTransition.Load("MainMapLevel");
     }
 
     public void OpenLevel()
     {
-        SceneManager.LoadScene("MainGameLevel");
+        SceneTransition.Load("MainGameLevel");
     }
 }

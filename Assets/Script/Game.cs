@@ -8,6 +8,16 @@ public class Game : MonoBehaviour
     public Board board;
     public Tilemap background; // drag Grid > Tilemap here
 
+    [Header("Garden around the board")]
+    public Tilemap decoration; // drag Grid > Decoration here
+    public SpriteRenderer frame;
+    public TileBase tuftTile;
+    public TileBase flowerTile;
+    public TileBase[] propTiles; // bushes, small trees, mushrooms
+
+    [Header("End of level")]
+    public EndLevelPopup endPopup;
+
     // Share of the screen height kept free for the HUD.
     private const float TopSpace = 0.15f;
     private const float BottomSpace = 0.12f;
@@ -23,6 +33,10 @@ public class Game : MonoBehaviour
     private bool minesPlaced;
     private bool gameover;
     private bool won;
+    private bool mouseReady; // false until the click that opened this board is over
+    private float boardTime;
+    private Vector3Int lastDug; // the grass grows back from here
+    private Vector3 cameraPlace;
 
     private void Awake()
     {
@@ -35,8 +49,10 @@ public class Game : MonoBehaviour
         NewGame();
     }
 
-    private void NewGame()
+    // With a cell, the grass grows back from there. Without one, the new board is there at once.
+    private void NewGame(Vector3Int? growFrom = null)
     {
+        StopAllCoroutines(); // the camera may still shake
         GameProgress.Level level = GameProgress.Levels[GameProgress.SelectedLevel - 1];
         width = level.width;
         height = level.height;
@@ -46,6 +62,9 @@ public class Game : MonoBehaviour
         minesPlaced = false;
         gameover = false;
         won = false;
+        mouseReady = false;
+        boardTime = Time.realtimeSinceStartup;
+        if (endPopup != null) endPopup.Hide(growFrom != null);
 
         GenerateCells();
         MinesLeft = mineCount;
@@ -54,8 +73,7 @@ public class Game : MonoBehaviour
         transform.position = new Vector3(-(width / 2), -(height / 2), 0f);
         FitCamera();
 
-        board.tilemap.ClearAllTiles(); // the next level has a different size
-        board.Draw(state);
+        board.Draw(state, growFrom);
     }
 
     private void GenerateCells()
@@ -84,10 +102,17 @@ public class Game : MonoBehaviour
 
         Vector3 center = transform.position + new Vector3(width / 2f, height / 2f, 0f);
         cam.orthographicSize = size;
-        cam.transform.position = new Vector3(center.x, center.y + (TopSpace - BottomSpace) * size, -10f);
+        cameraPlace = new Vector3(center.x, center.y + (TopSpace - BottomSpace) * size, -10f);
+        cam.transform.position = cameraPlace;
 
         fittedAspect = cam.aspect;
         FillBackground(cam);
+
+        if (frame != null)
+        {
+            frame.transform.position = center;
+            frame.size = new Vector2(width + 0.5f, height + 0.5f);
+        }
     }
 
     // Repeats the grass tile so no empty color shows around large boards.
@@ -99,13 +124,43 @@ public class Game : MonoBehaviour
         float halfHeight = cam.orthographicSize;
         float halfWidth = halfHeight * cam.aspect;
         Vector3 c = cam.transform.position;
+        float left = transform.position.x - 1f;
+        float right = transform.position.x + width + 1f;
+
+        if (decoration != null) decoration.ClearAllTiles();
 
         for (int x = Mathf.FloorToInt(c.x - halfWidth); x < c.x + halfWidth; x++)
         {
             for (int y = Mathf.FloorToInt(c.y - halfHeight); y < c.y + halfHeight; y++)
             {
-                background.SetTile(new Vector3Int(x, y, 0), grass);
+                Vector3Int p = new Vector3Int(x, y, 0);
+                int roll = Roll(x, y);
+                TileBase tile = grass;
+
+                if (roll >= 97 && flowerTile != null) tile = flowerTile;
+                else if (roll >= 78 && tuftTile != null) tile = tuftTile;
+
+                background.SetTile(p, tile);
+
+                // Props only stand beside the board, never on it.
+                bool beside = x < left || x >= right;
+
+                if (beside && decoration != null && propTiles.Length > 0 && Roll(x + 500, y) < 9)
+                {
+                    decoration.SetTile(p, propTiles[Roll(x, y + 500) % propTiles.Length]);
+                }
             }
+        }
+    }
+
+    // Number from 0 to 99 that is always the same for a cell, so the garden never flickers.
+    private static int Roll(int x, int y)
+    {
+        unchecked
+        {
+            int h = x * 374761393 + y * 668265263;
+            h = (h ^ (h >> 13)) * 1274126177;
+            return ((h ^ (h >> 16)) & 0x7fffffff) % 100;
         }
     }
 
@@ -182,6 +237,9 @@ public class Game : MonoBehaviour
         // The stopwatch runs from the first dig until the level ends.
         if (minesPlaced && !gameover) GameProgress.AddTime(Time.deltaTime);
 
+        if (SceneTransition.Busy) return; // on the way to another screen
+
+        // The two shortcuts skip all animation, so they stay as fast as they can be.
         if (Input.GetKeyDown(KeyCode.M))
         {
             SceneManager.LoadScene("MainMapLevel");
@@ -189,6 +247,12 @@ public class Game : MonoBehaviour
         else if (Input.GetKeyDown(KeyCode.R))
         {
             NewGame();
+        }
+        else if (!mouseReady)
+        {
+            // The click that pressed a popup button must not also dig on the new board.
+            bool pressed = Input.GetMouseButton(0) || Input.GetMouseButtonDown(0);
+            mouseReady = !pressed && Time.realtimeSinceStartup - boardTime > 0.25f;
         }
         else if (!gameover)
         {
@@ -217,14 +281,22 @@ public class Game : MonoBehaviour
 
         state[p.x, p.y].flaged = !state[p.x, p.y].flaged;
         MinesLeft += state[p.x, p.y].flaged ? -1 : 1;
-        board.Draw(state);
+        board.Draw(state, p);
     }
 
     private void Reveal()
     {
         Vector3Int p = MouseCell();
 
-        if (!IsValid(p.x, p.y) || state[p.x, p.y].revealed || state[p.x, p.y].flaged) return;
+        if (!IsValid(p.x, p.y) || state[p.x, p.y].revealed) return;
+
+        if (state[p.x, p.y].flaged)
+        {
+            board.Refuse(p);
+            return;
+        }
+
+        lastDug = p;
 
         if (!minesPlaced)
         {
@@ -242,7 +314,7 @@ public class Game : MonoBehaviour
             CheckWinCondition();
         }
 
-        board.Draw(state);
+        board.Draw(state, p);
         GameProgress.Save();
     }
 
@@ -282,7 +354,6 @@ public class Game : MonoBehaviour
 
     private void Explode(int hitX, int hitY)
     {
-        gameover = true;
         state[hitX, hitY].exploded = true;
 
         for (int x = 0; x < width; x++)
@@ -295,6 +366,22 @@ public class Game : MonoBehaviour
                 }
             }
         }
+
+        if (!GameFeel.ReducedMotion)
+        {
+            Vector3 hit = board.tilemap.GetCellCenterWorld(new Vector3Int(hitX, hitY, 0));
+            if (endPopup != null) PixelBurst.Explosion(endPopup.transform, Camera.main.WorldToScreenPoint(hit));
+            StartCoroutine(GameFeel.Play(0.3f, ShakeCamera));
+        }
+
+        EndLevel(false);
+    }
+
+    // One hard kick that dies out quickly.
+    private void ShakeCamera(float t)
+    {
+        float strength = Camera.main.orthographicSize * 0.035f * (1f - t) * (1f - t);
+        Camera.main.transform.position = cameraPlace + new Vector3(Mathf.Sin(t * 25f), Mathf.Cos(t * 20f)) * strength;
     }
 
     private void CheckWinCondition()
@@ -304,8 +391,6 @@ public class Game : MonoBehaviour
             if (cell.type != Cell.Type.Mine && !cell.revealed) return;
         }
 
-        gameover = true;
-        won = true;
         MinesLeft = 0;
         GameProgress.Complete(GameProgress.SelectedLevel);
 
@@ -319,6 +404,8 @@ public class Game : MonoBehaviour
                 }
             }
         }
+
+        EndLevel(true);
     }
 
     private Cell GetCell(int x, int y)
@@ -336,32 +423,45 @@ public class Game : MonoBehaviour
         GameProgress.Save(); // keeps the time when leaving the level
     }
 
-    // Temporary end-of-level buttons.
-    private void OnGUI()
+    private bool HasNextLevel => won && GameProgress.SelectedLevel < GameProgress.Levels.Length;
+
+    private void EndLevel(bool win)
     {
-        if (!gameover) return;
+        gameover = true;
+        won = win;
+        if (endPopup != null) endPopup.Show(won, HasNextLevel);
+    }
 
-        int font = Mathf.Max(14, Screen.height / 30);
-        GUI.skin.button.fontSize = font;
+    // Popup button: next level after a win, same level again after a loss.
+    public void Continue()
+    {
+        if (!gameover) return; // a second click while the popup is leaving
 
-        float w = font * 12;
-        float h = font * 2.5f;
-        float x = (Screen.width - w) / 2f;
-        float y = Screen.height / 2f - h;
-        bool hasNext = won && GameProgress.SelectedLevel < GameProgress.Levels.Length;
-        string label = won ? (hasNext ? "You win! Next level" : "All levels clear!") : "Boom! Try again";
-
-        if (GUI.Button(new Rect(x, y, w, h), label))
+        if (HasNextLevel)
         {
-            if (hasNext) GameProgress.SelectedLevel++;
-
-            if (won && !hasNext) SceneManager.LoadScene("MainMapLevel");
-            else NewGame();
+            // Another yard, so the board changes behind the curtain.
+            SceneTransition.Cover(() =>
+            {
+                GameProgress.SelectedLevel++;
+                NewGame();
+            });
         }
-
-        if (GUI.Button(new Rect(x, y + h + 10, w, h), "Back to map"))
+        else
         {
-            SceneManager.LoadScene("MainMapLevel");
+            NewGame(lastDug);
         }
     }
+
+    // Popup button.
+    public void OpenMap()
+    {
+        SceneTransition.Load("MainMapLevel");
+    }
+
+    // In Play mode: right-click the Game component to see the end screens without playing.
+    [ContextMenu("Preview win screen")]
+    private void PreviewWin() => EndLevel(true);
+
+    [ContextMenu("Preview lose screen")]
+    private void PreviewLose() => EndLevel(false);
 }
