@@ -38,4 +38,9 @@ public class HUD : MonoBehaviour
     {
         SceneManager.LoadScene("MainMapLevel");
     }
+
+    public void OpenLevel()
+    {
+        SceneManager.LoadScene("MainGameLevel");
+    }
 }
