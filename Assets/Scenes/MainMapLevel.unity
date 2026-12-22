@@ -335,12 +335,12 @@ SpriteRenderer:
   m_SortingLayerID: -1615533089
   m_SortingLayer: 4
   m_SortingOrder: 2
-  m_Sprite: {fileID: -2413806693520163455, guid: a86470a33a6bf42c4b3595704624658b, type: 3}
-  m_Color: {r: 0.4509804, g: 0.4509804, b: 0.4509804, a: 1}
+  m_Sprite: {fileID: 21300128, guid: 6283e658268ce8e237f55b0e9d5f6013, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 1, y: 1}
+  m_Size: {x: 1.5, y: 1.5}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -374,6 +374,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   level: 5
+  lockedSprite: {fileID: 21300116, guid: 6283e658268ce8e237f55b0e9d5f6013, type: 3}
+  openSprite: {fileID: 21300128, guid: 6283e658268ce8e237f55b0e9d5f6013, type: 3}
+  completedSprite: {fileID: 21300108, guid: 6283e658268ce8e237f55b0e9d5f6013, type: 3}
 --- !u!61 &91896648
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -417,7 +420,7 @@ BoxCollider2D:
     adaptiveTiling: 0
   m_AutoTiling: 0
   serializedVersion: 2
-  m_Size: {x: 1, y: 1}
+  m_Size: {x: 1.5, y: 1.5}
   m_EdgeRadius: 0
 --- !u!1 &435703439
 GameObject:
@@ -479,12 +482,12 @@ SpriteRenderer:
   m_SortingLayerID: -1615533089
   m_SortingLayer: 4
   m_SortingOrder: 1
-  m_Sprite: {fileID: -2413806693520163455, guid: a86470a33a6bf42c4b3595704624658b, type: 3}
-  m_Color: {r: 0.6431373, g: 0.16078432, b: 0.16078432, a: 1}
+  m_Sprite: {fileID: 21300134, guid: 6283e658268ce8e237f55b0e9d5f6013, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 1, y: 1}
+  m_Size: {x: 1.5, y: 1.5}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -518,6 +521,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   level: 8
+  lockedSprite: {fileID: 21300118, guid: 6283e658268ce8e237f55b0e9d5f6013, type: 3}
+  openSprite: {fileID: 21300134, guid: 6283e658268ce8e237f55b0e9d5f6013, type: 3}
+  completedSprite: {fileID: 21300114, guid: 6283e658268ce8e237f55b0e9d5f6013, type: 3}
 --- !u!61 &435703443
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -561,7 +567,7 @@ BoxCollider2D:
     adaptiveTiling: 0
   m_AutoTiling: 0
   serializedVersion: 2
-  m_Size: {x: 1, y: 1}
+  m_Size: {x: 1.5, y: 1.5}
   m_EdgeRadius: 0
 --- !u!1 &484224810
 GameObject:
@@ -691,12 +697,12 @@ SpriteRenderer:
   m_SortingLayerID: -1615533089
   m_SortingLayer: 4
   m_SortingOrder: 1
-  m_Sprite: {fileID: -2413806693520163455, guid: a86470a33a6bf42c4b3595704624658b, type: 3}
-  m_Color: {r: 0.4509804, g: 0.4509804, b: 0.4509804, a: 1}
+  m_Sprite: {fileID: 21300132, guid: 6283e658268ce8e237f55b0e9d5f6013, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 1, y: 1}
+  m_Size: {x: 1.5, y: 1.5}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -730,6 +736,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   level: 7
+  lockedSprite: {fileID: 21300116, guid: 6283e658268ce8e237f55b0e9d5f6013, type: 3}
+  openSprite: {fileID: 21300132, guid: 6283e658268ce8e237f55b0e9d5f6013, type: 3}
+  completedSprite: {fileID: 21300112, guid: 6283e658268ce8e237f55b0e9d5f6013, type: 3}
 --- !u!61 &517309343
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -773,7 +782,7 @@ BoxCollider2D:
     adaptiveTiling: 0
   m_AutoTiling: 0
   serializedVersion: 2
-  m_Size: {x: 1, y: 1}
+  m_Size: {x: 1.5, y: 1.5}
   m_EdgeRadius: 0
 --- !u!1 &712246620
 GameObject:
@@ -835,12 +844,12 @@ SpriteRenderer:
   m_SortingLayerID: -1615533089
   m_SortingLayer: 4
   m_SortingOrder: 1
-  m_Sprite: {fileID: -2413806693520163455, guid: a86470a33a6bf42c4b3595704624658b, type: 3}
-  m_Color: {r: 0.4509804, g: 0.4509804, b: 0.4509804, a: 1}
+  m_Sprite: {fileID: 21300122, guid: 6283e658268ce8e237f55b0e9d5f6013, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 1, y: 1}
+  m_Size: {x: 1.5, y: 1.5}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -874,6 +883,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   level: 2
+  lockedSprite: {fileID: 21300116, guid: 6283e658268ce8e237f55b0e9d5f6013, type: 3}
+  openSprite: {fileID: 21300122, guid: 6283e658268ce8e237f55b0e9d5f6013, type: 3}
+  completedSprite: {fileID: 21300102, guid: 6283e658268ce8e237f55b0e9d5f6013, type: 3}
 --- !u!61 &712246624
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -917,7 +929,7 @@ BoxCollider2D:
     adaptiveTiling: 0
   m_AutoTiling: 0
   serializedVersion: 2
-  m_Size: {x: 1, y: 1}
+  m_Size: {x: 1.5, y: 1.5}
   m_EdgeRadius: 0
 --- !u!1 &1190176809
 GameObject:
@@ -7063,12 +7075,12 @@ SpriteRenderer:
   m_SortingLayerID: -1615533089
   m_SortingLayer: 4
   m_SortingOrder: 1
-  m_Sprite: {fileID: -2413806693520163455, guid: a86470a33a6bf42c4b3595704624658b, type: 3}
-  m_Color: {r: 0.4509804, g: 0.4509804, b: 0.4509804, a: 1}
+  m_Sprite: {fileID: 21300130, guid: 6283e658268ce8e237f55b0e9d5f6013, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 1, y: 1}
+  m_Size: {x: 1.5, y: 1.5}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -7102,6 +7114,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   level: 6
+  lockedSprite: {fileID: 21300116, guid: 6283e658268ce8e237f55b0e9d5f6013, type: 3}
+  openSprite: {fileID: 21300130, guid: 6283e658268ce8e237f55b0e9d5f6013, type: 3}
+  completedSprite: {fileID: 21300110, guid: 6283e658268ce8e237f55b0e9d5f6013, type: 3}
 --- !u!61 &1543720169
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -7145,7 +7160,7 @@ BoxCollider2D:
     adaptiveTiling: 0
   m_AutoTiling: 0
   serializedVersion: 2
-  m_Size: {x: 1, y: 1}
+  m_Size: {x: 1.5, y: 1.5}
   m_EdgeRadius: 0
 --- !u!1 &1588429138
 GameObject:
@@ -7207,12 +7222,12 @@ SpriteRenderer:
   m_SortingLayerID: -1615533089
   m_SortingLayer: 4
   m_SortingOrder: 1
-  m_Sprite: {fileID: -2413806693520163455, guid: a86470a33a6bf42c4b3595704624658b, type: 3}
-  m_Color: {r: 0.4509804, g: 0.4509804, b: 0.4509804, a: 1}
+  m_Sprite: {fileID: 21300126, guid: 6283e658268ce8e237f55b0e9d5f6013, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 1, y: 1}
+  m_Size: {x: 1.5, y: 1.5}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -7246,6 +7261,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   level: 4
+  lockedSprite: {fileID: 21300116, guid: 6283e658268ce8e237f55b0e9d5f6013, type: 3}
+  openSprite: {fileID: 21300126, guid: 6283e658268ce8e237f55b0e9d5f6013, type: 3}
+  completedSprite: {fileID: 21300106, guid: 6283e658268ce8e237f55b0e9d5f6013, type: 3}
 --- !u!61 &1588429142
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -7289,7 +7307,7 @@ BoxCollider2D:
     adaptiveTiling: 0
   m_AutoTiling: 0
   serializedVersion: 2
-  m_Size: {x: 1, y: 1}
+  m_Size: {x: 1.5, y: 1.5}
   m_EdgeRadius: 0
 --- !u!1 &1825970247
 GameObject:
@@ -7351,12 +7369,12 @@ SpriteRenderer:
   m_SortingLayerID: -1615533089
   m_SortingLayer: 4
   m_SortingOrder: 1
-  m_Sprite: {fileID: -2413806693520163455, guid: a86470a33a6bf42c4b3595704624658b, type: 3}
-  m_Color: {r: 0.4509804, g: 0.4509804, b: 0.4509804, a: 1}
+  m_Sprite: {fileID: 21300124, guid: 6283e658268ce8e237f55b0e9d5f6013, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 1, y: 1}
+  m_Size: {x: 1.5, y: 1.5}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -7390,6 +7408,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   level: 3
+  lockedSprite: {fileID: 21300116, guid: 6283e658268ce8e237f55b0e9d5f6013, type: 3}
+  openSprite: {fileID: 21300124, guid: 6283e658268ce8e237f55b0e9d5f6013, type: 3}
+  completedSprite: {fileID: 21300104, guid: 6283e658268ce8e237f55b0e9d5f6013, type: 3}
 --- !u!61 &1825970251
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -7433,7 +7454,7 @@ BoxCollider2D:
     adaptiveTiling: 0
   m_AutoTiling: 0
   serializedVersion: 2
-  m_Size: {x: 1, y: 1}
+  m_Size: {x: 1.5, y: 1.5}
   m_EdgeRadius: 0
 --- !u!1 &2113977165
 GameObject:
@@ -7495,12 +7516,12 @@ SpriteRenderer:
   m_SortingLayerID: -1615533089
   m_SortingLayer: 4
   m_SortingOrder: 1
-  m_Sprite: {fileID: -2413806693520163455, guid: a86470a33a6bf42c4b3595704624658b, type: 3}
-  m_Color: {r: 0.4509804, g: 0.4509804, b: 0.4509804, a: 1}
+  m_Sprite: {fileID: 21300120, guid: 6283e658268ce8e237f55b0e9d5f6013, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 1, y: 1}
+  m_Size: {x: 1.5, y: 1.5}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -7534,6 +7555,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   level: 1
+  lockedSprite: {fileID: 21300116, guid: 6283e658268ce8e237f55b0e9d5f6013, type: 3}
+  openSprite: {fileID: 21300120, guid: 6283e658268ce8e237f55b0e9d5f6013, type: 3}
+  completedSprite: {fileID: 21300100, guid: 6283e658268ce8e237f55b0e9d5f6013, type: 3}
 --- !u!61 &2113977169
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -7577,7 +7601,7 @@ BoxCollider2D:
     adaptiveTiling: 0
   m_AutoTiling: 0
   serializedVersion: 2
-  m_Size: {x: 1, y: 1}
+  m_Size: {x: 1.5, y: 1.5}
   m_EdgeRadius: 0
 --- !u!1660057539 &9223372036854775807
 SceneRoots:

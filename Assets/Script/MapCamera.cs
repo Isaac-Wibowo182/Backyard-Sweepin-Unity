@@ -13,6 +13,8 @@ public class MapCamera : MonoBehaviour
     private Camera cam;
     private float left = float.MaxValue;
     private float right = float.MinValue;
+    private float target; // where the camera is going
+    private float glide; // its speed right now
 
     private void Start()
     {
@@ -38,21 +40,40 @@ public class MapCamera : MonoBehaviour
         // Leave room above the map for the top bar.
         cam.orthographicSize = (top - bottom) / (2f * (1f - TopSpace));
         transform.position = new Vector3(left, bottom + cam.orthographicSize, -10f);
-        SetX(left);
+        target = Limit(left);
+        SetX(target);
+
+        // Come back to the level that was played last, and let the curtain open there too.
+        foreach (LevelNode node in FindObjectsByType<LevelNode>())
+        {
+            if (node.level != GameProgress.SelectedLevel) continue;
+
+            target = Limit(node.transform.position.x);
+            SetX(target);
+            SceneTransition.OpenOn = cam.WorldToScreenPoint(node.transform.position);
+        }
     }
 
     private void Update()
     {
         float move = Input.GetAxisRaw("Horizontal") * keySpeed * Time.deltaTime;
         move -= Input.mouseScrollDelta.y * wheelStep;
-        SetX(transform.position.x + move);
+        target = Limit(target + move);
+
+        // Glides to its target, so one click of the mouse wheel is not a jump.
+        SetX(Mathf.SmoothDamp(transform.position.x, target, ref glide, 0.08f));
+    }
+
+    private float Limit(float x)
+    {
+        float half = cam.orthographicSize * cam.aspect;
+        return Mathf.Clamp(x, left + half, Mathf.Max(left + half, right - half));
     }
 
     private void SetX(float x)
     {
-        float half = cam.orthographicSize * cam.aspect;
         Vector3 position = transform.position;
-        position.x = Mathf.Clamp(x, left + half, Mathf.Max(left + half, right - half));
+        position.x = x;
         transform.position = position;
     }
 }

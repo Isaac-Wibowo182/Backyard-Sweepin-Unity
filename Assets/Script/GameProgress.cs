@@ -32,6 +32,10 @@ public static class GameProgress
     // Set by the map before it loads the game scene.
     public static int SelectedLevel = 1;
 
+    // How many levels were completed when the map was open last, so it can show what is new.
+    // -1 until the map has been open once.
+    public static int SeenOnMap = -1;
+
     public static int Completed => PlayerPrefs.GetInt(Key, 0);
     public static int Unlocked => Mathf.Clamp(Completed + 1, 1, Levels.Length);
 

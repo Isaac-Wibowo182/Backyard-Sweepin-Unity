@@ -344,6 +344,8 @@ GameObject:
   - component: {fileID: 527257092}
   - component: {fileID: 527257091}
   - component: {fileID: 527257090}
+  - component: {fileID: 1950000001}
+  - component: {fileID: 1960000003}
   m_Layer: 5
   m_Name: Setting Button
   m_TagString: Untagged
@@ -351,6 +353,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &1960000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 527257088}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7825b5888689467e30b3e2247a9f0f9b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  from: {x: 0, y: -24}
+  delay: 0.2
+  seconds: 0.3
+  tooFar: 0
+  fade: 1
 --- !u!224 &527257089
 RectTransform:
   m_ObjectHideFlags: 0
@@ -415,6 +434,20 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &1950000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 527257088}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ec477ae90b86ed6ea552c338d5344cf3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  label: {fileID: 264314351}
+  drop: 8
 --- !u!114 &527257091
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -733,6 +766,8 @@ GameObject:
   - component: {fileID: 1333900951}
   - component: {fileID: 1333900950}
   - component: {fileID: 1333900949}
+  - component: {fileID: 1950000002}
+  - component: {fileID: 1960000002}
   m_Layer: 5
   m_Name: Play Button
   m_TagString: Untagged
@@ -740,6 +775,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &1960000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1333900947}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7825b5888689467e30b3e2247a9f0f9b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  from: {x: 0, y: -32}
+  delay: 0.14
+  seconds: 0.32
+  tooFar: 0
+  fade: 1
 --- !u!224 &1333900948
 RectTransform:
   m_ObjectHideFlags: 0
@@ -804,6 +856,20 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &1950000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1333900947}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ec477ae90b86ed6ea552c338d5344cf3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  label: {fileID: 641607372}
+  drop: 8
 --- !u!114 &1333900950
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -853,6 +919,7 @@ GameObject:
   - component: {fileID: 113186061}
   - component: {fileID: 113186063}
   - component: {fileID: 113186062}
+  - component: {fileID: 1960000001}
   m_Layer: 5
   m_Name: Title Sign
   m_TagString: Untagged
@@ -860,6 +927,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &1960000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 113186060}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7825b5888689467e30b3e2247a9f0f9b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  from: {x: 0, y: 360}
+  delay: 0
+  seconds: 0.45
+  tooFar: 1.2
+  fade: 0
 --- !u!224 &113186061
 RectTransform:
   m_ObjectHideFlags: 0
@@ -1081,6 +1165,8 @@ GameObject:
   - component: {fileID: 1341452591}
   - component: {fileID: 1341452590}
   - component: {fileID: 1341452589}
+  - component: {fileID: 1950000003}
+  - component: {fileID: 1960000004}
   m_Layer: 5
   m_Name: Quit Button
   m_TagString: Untagged
@@ -1088,6 +1174,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &1960000004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1341452587}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7825b5888689467e30b3e2247a9f0f9b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  from: {x: 0, y: -24}
+  delay: 0.245
+  seconds: 0.3
+  tooFar: 0
+  fade: 1
 --- !u!224 &1341452588
 RectTransform:
   m_ObjectHideFlags: 0
@@ -1164,6 +1267,20 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &1950000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1341452587}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ec477ae90b86ed6ea552c338d5344cf3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  label: {fileID: 1411797678}
+  drop: 8
 --- !u!114 &1341452590
 MonoBehaviour:
   m_ObjectHideFlags: 0

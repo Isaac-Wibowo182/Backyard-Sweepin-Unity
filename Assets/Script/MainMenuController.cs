@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>
@@ -68,7 +67,7 @@ public class MainMenuController : MonoBehaviour
         //    GameSession.Instance.ResetRun(); // new run = tiles dug back to 0
         //}
 
-        SceneManager.LoadScene(mapSceneName);
+        SceneTransition.Load(mapSceneName);
     }
 
     private void OnQuitClicked()

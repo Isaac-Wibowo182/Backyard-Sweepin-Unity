@@ -1,26 +1,133 @@
+using System.Collections;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 // Put on each of the 8 level markers on the map.
 [RequireComponent(typeof(SpriteRenderer), typeof(BoxCollider2D))]
 public class LevelNode : MonoBehaviour
 {
+    private const float Pixel = 1f / 16f; // one art pixel on the map
+
     [Range(1, 8)] public int level = 1;
+
+    [Header("Look for each state")]
+    public Sprite lockedSprite;
+    public Sprite openSprite;
+    public Sprite completedSprite;
+
+    private SpriteRenderer coin; // the picture, which moves while the area to click stays in place
+    private bool hovered;
+    private bool pressed;
+    private float lift; // these three are in art pixels
+    private float hop;
+    private float shake;
+
+    private bool Unlocked => level <= GameProgress.Unlocked;
 
     private void Start()
     {
-        SpriteRenderer sprite = GetComponent<SpriteRenderer>();
+        coin = MakeCoin();
 
-        if (level <= GameProgress.Completed) sprite.color = Color.green;
-        else if (level <= GameProgress.Unlocked) sprite.color = Color.white;
-        else sprite.color = Color.gray;
+        // Start with what the player saw last time. What is new turns over in front of them.
+        int seen = GameProgress.SeenOnMap < 0 ? GameProgress.Completed : GameProgress.SeenOnMap;
+        coin.sprite = LookAfter(seen);
+
+        if (LookAfter(GameProgress.Completed) != coin.sprite)
+        {
+            // The completed level goes first, and that opens the next one.
+            StartCoroutine(TurnOver(0.45f + 0.3f * (level - seen - 1)));
+        }
+        else if (level == GameProgress.Unlocked && level > GameProgress.Completed)
+        {
+            StartCoroutine(Invite());
+        }
+    }
+
+    private void OnDestroy()
+    {
+        GameProgress.SeenOnMap = GameProgress.Completed;
+    }
+
+    // The picture for this level when a number of levels are completed.
+    private Sprite LookAfter(int completed)
+    {
+        if (level <= completed) return completedSprite;
+        return level == completed + 1 ? openSprite : lockedSprite;
+    }
+
+    private SpriteRenderer MakeCoin()
+    {
+        SpriteRenderer marker = GetComponent<SpriteRenderer>();
+        SpriteRenderer copy = new GameObject("Coin").AddComponent<SpriteRenderer>();
+        copy.transform.SetParent(transform, false);
+        copy.sharedMaterial = marker.sharedMaterial;
+        copy.sortingLayerID = marker.sortingLayerID;
+        copy.sortingOrder = marker.sortingOrder;
+        marker.enabled = false;
+        return copy;
+    }
+
+    private void Update()
+    {
+        // Lifts towards the mouse and goes down when it is pressed.
+        lift = GameFeel.Follow(lift, pressed ? -1f : hovered ? 2f : 0f, 28f);
+        coin.transform.localPosition = new Vector3(shake, lift + hop, 0f) * Pixel;
+    }
+
+    // Tosses the marker like a coin, so it lands on its new side.
+    private IEnumerator TurnOver(float delay)
+    {
+        Sprite side = LookAfter(GameProgress.Completed);
+
+        yield return GameFeel.Play(GameFeel.ReducedMotion ? 0f : 0.45f, t =>
+        {
+            float turn = GameFeel.EaseInOut(t);
+            if (turn > 0.5f) coin.sprite = side;
+            coin.transform.localScale = new Vector3(Mathf.Abs(Mathf.Cos(turn * Mathf.PI)), 1f, 1f);
+            hop = Mathf.Sin(t * Mathf.PI) * 8f;
+        }, delay);
+
+        if (level > GameProgress.Completed) yield return Invite();
+    }
+
+    // Now and then the next level hops, so it is easy to find on the map.
+    private IEnumerator Invite()
+    {
+        yield return new WaitForSeconds(2.5f);
+
+        while (!GameFeel.ReducedMotion)
+        {
+            if (!hovered) yield return GameFeel.Play(0.5f, t => hop = Mathf.Abs(Mathf.Sin(t * Mathf.PI * 2f)) * (5f - 3f * t));
+            yield return new WaitForSeconds(5f);
+        }
+    }
+
+    private void OnMouseEnter()
+    {
+        hovered = Unlocked && Input.mousePresent; // a finger does not hover
+    }
+
+    private void OnMouseExit()
+    {
+        hovered = false;
+        pressed = false;
+    }
+
+    private void OnMouseDown()
+    {
+        if (Unlocked) pressed = true;
+        else StartCoroutine(GameFeel.Play(0.28f, t => shake = Mathf.Sin(t * Mathf.PI * 6f) * 2f * (1f - t))); // a short "no"
+    }
+
+    private void OnMouseUp()
+    {
+        pressed = false;
     }
 
     private void OnMouseUpAsButton()
     {
-        if (level > GameProgress.Unlocked) return;
+        if (!Unlocked || SceneTransition.Busy) return;
 
         GameProgress.SelectedLevel = level;
-        SceneManager.LoadScene("MainGameLevel");
+        SceneTransition.Load("MainGameLevel", Camera.main.WorldToScreenPoint(transform.position));
     }
 }
