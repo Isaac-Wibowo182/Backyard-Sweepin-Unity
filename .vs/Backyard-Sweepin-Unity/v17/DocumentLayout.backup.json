@@ -7,6 +7,10 @@
       "RelativeMoniker": "D:0:0:{8D99E585-7B77-3B9E-672F-B6D044F781F5}|Assembly-CSharp.csproj|solutionrelative:assets\\script\\game.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
+      "AbsoluteMoniker": "D:0:0:{8D99E585-7B77-3B9E-672F-B6D044F781F5}|Assembly-CSharp.csproj|d:\\game programming\\backyard-sweepin-unity\\assets\\script\\endlevelpopup.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{8D99E585-7B77-3B9E-672F-B6D044F781F5}|Assembly-CSharp.csproj|solutionrelative:assets\\script\\endlevelpopup.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
       "AbsoluteMoniker": "D:0:0:{8D99E585-7B77-3B9E-672F-B6D044F781F5}|Assembly-CSharp.csproj|D:\\Game Programming\\Backyard-Sweepin-Unity\\assets\\script\\cell.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{8D99E585-7B77-3B9E-672F-B6D044F781F5}|Assembly-CSharp.csproj|solutionrelative:assets\\script\\cell.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
@@ -22,8 +26,21 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 0,
+          "SelectedChildIndex": 1,
           "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "EndLevelPopup.cs",
+              "DocumentMoniker": "D:\\Game Programming\\Backyard-Sweepin-Unity\\Assets\\Script\\EndLevelPopup.cs",
+              "RelativeDocumentMoniker": "Assets\\Script\\EndLevelPopup.cs",
+              "ToolTip": "D:\\Game Programming\\Backyard-Sweepin-Unity\\Assets\\Script\\EndLevelPopup.cs",
+              "RelativeToolTip": "Assets\\Script\\EndLevelPopup.cs",
+              "ViewState": "AgIAABoAAAAAAAAAAAAQwG4AAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-23T00:08:36.945Z",
+              "EditorCaption": ""
+            },
             {
               "$type": "Document",
               "DocumentIndex": 0,
@@ -32,14 +49,14 @@
               "RelativeDocumentMoniker": "Assets\\Script\\Game.cs",
               "ToolTip": "D:\\Game Programming\\Backyard-Sweepin-Unity\\Assets\\Script\\Game.cs",
               "RelativeToolTip": "Assets\\Script\\Game.cs",
-              "ViewState": "AgIAAI0BAAAAAAAAAAAkwKwBAAABAAAAAAAAAA==",
+              "ViewState": "AgIAAPABAAAAAAAAAAAAwAwCAAAFAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-12-16T23:18:41.203Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 1,
+              "DocumentIndex": 2,
               "Title": "Cell.cs",
               "DocumentMoniker": "D:\\Game Programming\\Backyard-Sweepin-Unity\\Assets\\Script\\Cell.cs",
               "RelativeDocumentMoniker": "Assets\\Script\\Cell.cs",
@@ -51,7 +68,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 2,
+              "DocumentIndex": 3,
               "Title": "Board.cs",
               "DocumentMoniker": "D:\\Game Programming\\Backyard-Sweepin-Unity\\Assets\\Script\\Board.cs",
               "RelativeDocumentMoniker": "Assets\\Script\\Board.cs",

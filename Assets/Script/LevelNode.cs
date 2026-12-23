@@ -125,7 +125,9 @@ public class LevelNode : MonoBehaviour
 
     private void OnMouseUpAsButton()
     {
-        if (!Unlocked || SceneTransition.Busy) return;
+        if (Popups.IsOpen || !Unlocked || SceneTransition.Busy) return;
+
+        AudioManager.Play("click");
 
         GameProgress.SelectedLevel = level;
         SceneTransition.Load("MainGameLevel", Camera.main.WorldToScreenPoint(transform.position));

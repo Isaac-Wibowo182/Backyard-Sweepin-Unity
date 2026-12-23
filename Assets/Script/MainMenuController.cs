@@ -61,6 +61,7 @@ public class MainMenuController : MonoBehaviour
         }
 
         isLoading = true;
+        AudioManager.Play("click");
 
         //if (GameSession.Instance != null)
         //{

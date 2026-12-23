@@ -14,6 +14,7 @@ public class HUD : MonoBehaviour
     private void Start()
     {
         game = FindAnyObjectByType<Game>();
+        gameObject.AddComponent<Popups>().Build(dugText.font); // Settings menu
 
         foreach (GameObject item in gameOnly)
         {
@@ -35,11 +36,13 @@ public class HUD : MonoBehaviour
 
     public void OpenMap()
     {
+        AudioManager.Play("click");
         SceneTransition.Load("MainMapLevel");
     }
 
     public void OpenLevel()
     {
+        AudioManager.Play("click");
         SceneTransition.Load("MainGameLevel");
     }
 }
