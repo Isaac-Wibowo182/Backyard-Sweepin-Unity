@@ -69,7 +69,7 @@ public class EndLevelPopup : MonoBehaviour
         message.text = allClear ? "Every backyard is swept clean."
             : won ? $"Level {GameProgress.SelectedLevel} is swept clean."
             : "You dug up a mine.";
-        continueLabel.text = won ? "NEXT LEVEL" : "TRY AGAIN";
+        continueLabel.text = won ? "NEXT LEVEL" : "NEW GAME";
 
         // After the last level there is only the map left to go to.
         continueButton.gameObject.SetActive(!allClear);
