@@ -15,6 +15,7 @@ public class HUD : MonoBehaviour
     {
         game = FindAnyObjectByType<Game>();
         gameObject.AddComponent<Popups>().Build(dugText.font); // Settings menu
+        gameObject.AddComponent<ItemShop>().Build(levelText, game); // money and items
 
         foreach (GameObject item in gameOnly)
         {

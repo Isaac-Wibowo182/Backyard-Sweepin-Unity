@@ -15,5 +15,6 @@ public struct Cell
     public int number;
     public bool revealed;
     public bool flaged;
+    public bool blueFlag; // a mine confirmed by the Blue Flag item
     public bool exploded;
 }

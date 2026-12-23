@@ -23,6 +23,7 @@ public class Board : MonoBehaviour
     public Sprite flagSprite; // the flag on its own, without the grass under it
 
     private Tile flag; // the same flag as a tile
+    private Tile blueFlag; // made from Resources/Items/BlueFlagTile
     private Tile[,] shown; // what every cell shows now
     private BoardMotion motion;
 
@@ -32,6 +33,11 @@ public class Board : MonoBehaviour
         motion = BoardMotion.Above(tilemap);
         flag = ScriptableObject.CreateInstance<Tile>();
         flag.sprite = flagSprite;
+
+        Texture2D art = Resources.Load<Texture2D>("Items/BlueFlagTile");
+        blueFlag = ScriptableObject.CreateInstance<Tile>();
+        blueFlag.sprite = art == null ? tileFlag.sprite : Sprite.Create(art,
+            new Rect(0, 0, art.width, art.height), new Vector2(0.5f, 0.5f), art.width);
     }
 
     // Shows the board. With a cell, everything that changed ripples out from there.
@@ -115,6 +121,8 @@ public class Board : MonoBehaviour
     {
         if(cell.revealed) {
           return GetRevealedTile(cell);
+        } else if(cell.blueFlag) {
+          return blueFlag;
         } else if(cell.flaged) {
           return tileFlag;
         } else {

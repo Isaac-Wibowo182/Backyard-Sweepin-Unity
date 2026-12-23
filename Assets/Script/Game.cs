@@ -24,6 +24,9 @@ public class Game : MonoBehaviour
 
     public int MinesLeft { get; private set; }
     public bool Lost => gameover && !won;
+    public bool ItemsReady => minesPlaced && !gameover; // mines exist after the first dig
+    public bool FlagArmed { get; private set; } // Blue Flag chosen, waiting for a tile
+    private int flagPrice;
 
     private float fittedAspect;
 
@@ -67,6 +70,7 @@ public class Game : MonoBehaviour
 
         state = new Cell[width, height];
         minesPlaced = false;
+        FlagArmed = false;
         gameover = false;
         won = false;
         mouseReady = false;
@@ -268,6 +272,12 @@ public class Game : MonoBehaviour
             mouseReady = !pressed && Time.realtimeSinceStartup - boardTime > 0.25f;
         }
 
+        else if (!gameover && FlagArmed)
+        {
+            if (Input.GetMouseButtonDown(1)) FlagArmed = false; // cancel, nothing is spent
+            else if (Input.GetMouseButtonDown(0)) PlaceBlueFlag();
+        }
+
         else if (!gameover)
         {
             if (Input.GetMouseButtonDown(1))
@@ -291,7 +301,7 @@ public class Game : MonoBehaviour
     {
         Vector3Int p = MouseCell();
 
-        if (!IsValid(p.x, p.y) || state[p.x, p.y].revealed) return;
+        if (!IsValid(p.x, p.y) || state[p.x, p.y].revealed || state[p.x, p.y].blueFlag) return;
 
         state[p.x, p.y].flaged = !state[p.x, p.y].flaged;
         MinesLeft += state[p.x, p.y].flaged ? -1 : 1;
@@ -305,6 +315,8 @@ public class Game : MonoBehaviour
         Vector3Int p = MouseCell();
 
         if (!IsValid(p.x, p.y) || state[p.x, p.y].revealed) return;
+
+        if (state[p.x, p.y].blueFlag) return; // known mine
 
         if (state[p.x, p.y].flaged)
         {
@@ -335,6 +347,90 @@ public class Game : MonoBehaviour
 
         board.Draw(state, p);
         GameProgress.Save();
+    }
+
+    // ---------- Items ----------
+
+    public bool ToggleBlueFlag(int price)
+    {
+        if (FlagArmed)
+        {
+            FlagArmed = false;
+            return true;
+        }
+
+        if (!CanUseItem() || GameProgress.Money < price) return false;
+
+        flagPrice = price;
+        FlagArmed = true;
+        AudioManager.Play("click");
+        return true;
+    }
+
+    private bool CanUseItem() => ItemsReady && !SceneTransition.Busy;
+
+    // Money is taken only when the flag lands on a tile that still hides something.
+    private void PlaceBlueFlag()
+    {
+        Vector3Int p = MouseCell();
+        if (!IsValid(p.x, p.y)) return;
+
+        bool hidden = false;
+
+        for (int x = p.x - 1; x <= p.x + 1; x++)
+        {
+            for (int y = p.y - 1; y <= p.y + 1; y++)
+            {
+                if (IsValid(x, y) && !state[x, y].revealed && !state[x, y].blueFlag) hidden = true;
+            }
+        }
+
+        if (!hidden || !GameProgress.TrySpend(flagPrice)) return;
+
+        for (int x = p.x - 1; x <= p.x + 1; x++)
+        {
+            for (int y = p.y - 1; y <= p.y + 1; y++)
+            {
+                if (!IsValid(x, y) || state[x, y].revealed) continue;
+
+                bool mine = state[x, y].type == Cell.Type.Mine;
+                state[x, y].blueFlag = mine;
+                state[x, y].flaged = mine; // also removes a wrong red flag
+            }
+        }
+
+        MinesLeft = mineCount;
+        foreach (Cell cell in state)
+        {
+            if (cell.flaged) MinesLeft--;
+        }
+
+        FlagArmed = false;
+        AudioManager.Play("flag");
+        board.Draw(state, p);
+    }
+
+    public bool UseSteelBall(int price)
+    {
+        if (!CanUseItem()) return false;
+
+        List<Vector3Int> numbers = new List<Vector3Int>();
+
+        foreach (Cell cell in state)
+        {
+            if (cell.type == Cell.Type.Number && !cell.revealed && !cell.flaged) numbers.Add(cell.position);
+        }
+
+        if (numbers.Count == 0 || !GameProgress.TrySpend(price)) return false;
+
+        FlagArmed = false;
+        Vector3Int p = numbers[Random.Range(0, numbers.Count)];
+        lastDug = p;
+        GameProgress.AddDug(Flood(p.x, p.y));
+        CheckWinCondition();
+        board.Draw(state, p);
+        GameProgress.Save();
+        return true;
     }
 
     // Reveals a cell; empty cells also open their neighbors. Uses a stack instead of recursion.

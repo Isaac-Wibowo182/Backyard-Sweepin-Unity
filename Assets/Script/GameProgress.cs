@@ -47,12 +47,26 @@ public static class GameProgress
     public static void AddTime(float seconds) => PlayerPrefs.SetFloat("TotalTime", TotalTime + seconds);
     public static void Save() => PlayerPrefs.Save();
 
+    private const int StartMoney = 15;
+    public static int Money => PlayerPrefs.GetInt("Money", StartMoney);
+
+    public static bool TrySpend(int price)
+    {
+        if (Money < price) return false;
+
+        PlayerPrefs.SetInt("Money", Money - price);
+        PlayerPrefs.Save();
+        AudioManager.Play("coin");
+        return true;
+    }
+
     // Wipes the run. Volume settings are kept.
     public static void ResetRun()
     {
         PlayerPrefs.DeleteKey(Key);
         PlayerPrefs.DeleteKey("TotalDug");
         PlayerPrefs.DeleteKey("TotalTime");
+        PlayerPrefs.DeleteKey("Money");
         SelectedLevel = 1;
         PlayerPrefs.Save();
     }
