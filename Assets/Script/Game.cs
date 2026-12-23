@@ -76,14 +76,11 @@ public class Game : MonoBehaviour
         minesPlaced = false;
         gameover = false;
         won = false;
-<<<<<<< HEAD
         levelDug = 0;
         levelTime = 0f;
-=======
         mouseReady = false;
         boardTime = Time.realtimeSinceStartup;
         if (endPopup != null) endPopup.Hide(growFrom != null);
->>>>>>> 9c5b3c3b8029c3b18cf1bf1ae5f93c68902ee849
 
         GenerateCells();
         MinesLeft = mineCount;
@@ -269,8 +266,7 @@ public class Game : MonoBehaviour
         {
             SceneManager.LoadScene("MainMapLevel");
         }
-<<<<<<< HEAD
-=======
+
         else if (Input.GetKeyDown(KeyCode.R))
         {
             NewGame();
@@ -281,7 +277,7 @@ public class Game : MonoBehaviour
             bool pressed = Input.GetMouseButton(0) || Input.GetMouseButtonDown(0);
             mouseReady = !pressed && Time.realtimeSinceStartup - boardTime > 0.25f;
         }
->>>>>>> 9c5b3c3b8029c3b18cf1bf1ae5f93c68902ee849
+
         else if (!gameover)
         {
             if (Input.GetMouseButtonDown(1))
@@ -309,12 +305,12 @@ public class Game : MonoBehaviour
 
         state[p.x, p.y].flaged = !state[p.x, p.y].flaged;
         MinesLeft += state[p.x, p.y].flaged ? -1 : 1;
-<<<<<<< HEAD
+
         AudioManager.Play(state[p.x, p.y].flaged ? "flag" : "unflag");
         board.Draw(state);
-=======
+
         board.Draw(state, p);
->>>>>>> 9c5b3c3b8029c3b18cf1bf1ae5f93c68902ee849
+
     }
 
     private void Reveal()
@@ -462,7 +458,6 @@ public class Game : MonoBehaviour
         GameProgress.Save(); // keeps the time when leaving the level
     }
 
-<<<<<<< HEAD
     // Stores the numbers for the card. A loss wipes the run straight away.
     private void EndLevel()
     {
@@ -527,7 +522,8 @@ public class Game : MonoBehaviour
     {
         int seconds = (int)time;
         return $"{seconds / 60:00}:{seconds % 60:00}";
-=======
+    }
+
     private bool HasNextLevel => won && GameProgress.SelectedLevel < GameProgress.Levels.Length;
 
     private void EndLevel(bool win)
@@ -555,7 +551,7 @@ public class Game : MonoBehaviour
         {
             NewGame(lastDug);
         }
->>>>>>> 9c5b3c3b8029c3b18cf1bf1ae5f93c68902ee849
+
     }
 
     // Popup button.
