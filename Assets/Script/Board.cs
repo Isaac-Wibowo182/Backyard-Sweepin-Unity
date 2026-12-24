@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
@@ -25,13 +26,73 @@ public class Board : MonoBehaviour
     private Tile flag; // the same flag as a tile
     private Tile[,] shown; // what every cell shows now
     private BoardMotion motion;
+    private Tile seenMine; // see-through grass
+    private Tile seenSafe;
+    private Tile question; // a hidden number
+    private Tile crater;
+    private Tile[] bigMine;
+    private Tile[] bigExploded;
+    private Tile aim;
+    private Tilemap aimLayer;
+    private string aimed = ""; // the tiles that are marked now
 
     private void Awake()
     {
         tilemap = GetComponent<Tilemap>();
         motion = BoardMotion.Above(tilemap);
-        flag = ScriptableObject.CreateInstance<Tile>();
-        flag.sprite = flagSprite;
+        flag = MakeTile(flagSprite);
+        seenMine = MakeTile(GameArt.Icon("seen_mine"));
+        seenSafe = MakeTile(GameArt.Icon("seen_safe"));
+        question = MakeTile(GameArt.Icon("hidden"));
+        crater = MakeTile(GameArt.Icon("crater"));
+        bigMine = MakeParts("big");
+        bigExploded = MakeParts("bigx");
+        aim = MakeTile(GameArt.Icon("aim"));
+        aimLayer = MakeLayer("Reach", 3);
+    }
+
+    private static Tile MakeTile(Sprite sprite)
+    {
+        Tile tile = ScriptableObject.CreateInstance<Tile>();
+        tile.sprite = sprite;
+        return tile;
+    }
+
+    // The nine tiles of a giant mine.
+    private static Tile[] MakeParts(string icon)
+    {
+        Tile[] parts = new Tile[9];
+        for (int i = 0; i < parts.Length; i++) parts[i] = MakeTile(GameArt.Icon(icon + (i + 1)));
+        return parts;
+    }
+
+    // Another tilemap in the same grid.
+    private Tilemap MakeLayer(string layerName, int order)
+    {
+        GameObject layer = new GameObject(layerName);
+        layer.transform.SetParent(transform.parent, false);
+
+        Tilemap map = layer.AddComponent<Tilemap>();
+        map.tileAnchor = tilemap.tileAnchor;
+
+        TilemapRenderer look = layer.AddComponent<TilemapRenderer>();
+        look.sharedMaterial = GetComponent<TilemapRenderer>().sharedMaterial;
+        look.sortingLayerID = GetComponent<TilemapRenderer>().sortingLayerID;
+        look.sortingOrder = order;
+        return map;
+    }
+
+    // Marks the tiles an item will reach. No tiles, or null, takes the marks away.
+    public void ShowAim(List<Vector2Int> cells)
+    {
+        string now = cells == null ? "" : string.Join(" ", cells);
+        if (now == aimed) return;
+
+        aimed = now;
+        aimLayer.ClearAllTiles();
+        if (cells == null) return;
+
+        foreach (Vector2Int c in cells) aimLayer.SetTile(new Vector3Int(c.x, c.y, 0), aim);
     }
 
     // Shows the board. With a cell, everything that changed ripples out from there.
@@ -89,10 +150,14 @@ public class Board : MonoBehaviour
         {
             motion.Grow(place, after, distance);
         }
-        else if (after == tileUnknown)
+        else if (before == tileFlag && !cell.revealed)
         {
             motion.Pull(place, flag);
             tilemap.SetTile(place, after);
+        }
+        else if (after == seenMine || after == seenSafe)
+        {
+            motion.Grow(place, after, distance);
         }
         else
         {
@@ -100,6 +165,15 @@ public class Board : MonoBehaviour
             else motion.Dig(place, before, distance);
             tilemap.SetTile(place, after);
         }
+    }
+
+    // Shows one tile right away.
+    public void Put(Cell cell)
+    {
+        Tile tile = GetTile(cell);
+        shown[cell.position.x, cell.position.y] = tile;
+        motion.Finish(cell.position);
+        tilemap.SetTile(cell.position, tile);
     }
 
     // A click on a flag does nothing, and the flag says so.
@@ -117,6 +191,8 @@ public class Board : MonoBehaviour
           return GetRevealedTile(cell);
         } else if(cell.flaged) {
           return tileFlag;
+        } else if(cell.seen) {
+          return cell.type == Cell.Type.Mine ? seenMine : seenSafe;
         } else {
           return tileUnknown;
         }
@@ -127,10 +203,17 @@ public class Board : MonoBehaviour
         switch (cell.type)
         {
             case Cell.Type.Empty: return tileEmpty;
-            case Cell.Type.Mine: return cell.exploded ? tileExploded : tileMine;
-            case Cell.Type.Number: return GetNumberTile(cell);
+            case Cell.Type.Mine: return GetMineTile(cell);
+            case Cell.Type.Number: return cell.hidden ? question : GetNumberTile(cell);
             default: return null;
         }
+    }
+
+    private Tile GetMineTile(Cell cell)
+    {
+        if (cell.crater) return crater;
+        if (cell.bigPart > 0) return (cell.exploded ? bigExploded : bigMine)[cell.bigPart - 1];
+        return cell.exploded ? tileExploded : tileMine;
     }
 
     private Tile GetNumberTile(Cell cell)

@@ -43,13 +43,13 @@ public class PixelBurst : PixelGraphic
     private float drag; // how quickly the air stops a bit
     private float time = 1f / 60f; // the very first picture is already a burst, not a dot
 
-    // Dirt and sparks that are thrown out of the ground.
-    public static void Explosion(Transform canvas, Vector2 screenPoint)
+    // Dirt and sparks that are thrown out of the ground. Less power is a smaller blast.
+    public static void Explosion(Transform canvas, Vector2 screenPoint, float power = 1f)
     {
         PixelBurst burst = Create<PixelBurst>(canvas);
         burst.gravity = 3000f;
         burst.drag = 6f;
-        burst.bits = new Bit[48];
+        burst.bits = new Bit[Mathf.RoundToInt(48 * power)];
 
         Vector2 ground;
         RectTransformUtility.ScreenPointToLocalPointInRectangle(burst.rectTransform, screenPoint, null, out ground);
@@ -61,7 +61,7 @@ public class PixelBurst : PixelGraphic
             burst.bits[i] = new Bit
             {
                 start = ground,
-                speed = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * Random.Range(500f, 2300f) + Vector2.up * 400f,
+                speed = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * Random.Range(500f, 2300f) * power + Vector2.up * 400f,
                 color = DirtColors[i % DirtColors.Length],
                 size = Random.Range(4, 9) * Pixel,
                 life = Random.Range(0.4f, 0.8f)
@@ -69,7 +69,7 @@ public class PixelBurst : PixelGraphic
         }
 
         // One short flash on top.
-        burst.bits[burst.bits.Length - 1] = new Bit { start = ground, color = Flash, size = 30f * Pixel, life = 0.09f };
+        burst.bits[burst.bits.Length - 1] = new Bit { start = ground, color = Flash, size = 30f * Pixel * power, life = 0.09f };
     }
 
     // Paper that shoots up from behind both sides of a sign and flutters down.

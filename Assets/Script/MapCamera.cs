@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
@@ -14,7 +15,17 @@ public class MapCamera : MonoBehaviour
     private float left = float.MaxValue;
     private float right = float.MinValue;
     private float target; // where the camera is going
+    private float x; // where it is
     private float glide; // its speed right now
+    private float ground; // the lower edge of the map
+    private float height;
+    private int fittedHeight; // of the screen
+    private float smooth = 0.08f; // seconds to get there
+
+    private void Awake()
+    {
+        MapStreets.Build(); // before the map is measured
+    }
 
     private void Start()
     {
@@ -37,31 +48,63 @@ public class MapCamera : MonoBehaviour
             top = Mathf.Max(top, max.y);
         }
 
-        // Leave room above the map for the top bar.
-        cam.orthographicSize = (top - bottom) / (2f * (1f - TopSpace));
-        transform.position = new Vector3(left, bottom + cam.orthographicSize, -10f);
-        target = Limit(left);
-        SetX(target);
+        height = top - bottom;
+        ground = bottom;
+        Fit();
 
-        // Come back to the level that was played last, and let the curtain open there too.
+        // Come back to the level that was played last.
+        int seen = GameProgress.SeenOnMap < 0 ? GameProgress.Completed : GameProgress.SeenOnMap;
+        bool isNew = GameProgress.Completed > seen;
+        LevelNode next = FindNode(GameProgress.Unlocked);
+        LevelNode last = isNew ? FindNode(GameProgress.Completed) : next;
+
+        SetX(target = Limit(last.transform.position.x));
+        MapWalker.Create(last, next, 1.1f); // after the markers turned over
+
+        if (isNew) StartCoroutine(Follow(next));
+    }
+
+    // One marker stands for everything after the last level.
+    private static LevelNode FindNode(int level)
+    {
+        level = Mathf.Min(level, Levels.Last + 1);
+
         foreach (LevelNode node in FindObjectsByType<LevelNode>())
         {
-            if (node.level != GameProgress.SelectedLevel) continue;
-
-            target = Limit(node.transform.position.x);
-            SetX(target);
-            SceneTransition.OpenOn = cam.WorldToScreenPoint(node.transform.position);
+            if (node.level == level) return node;
         }
+
+        return null;
+    }
+
+    // Goes along when Dugg hops to the next level.
+    private IEnumerator Follow(LevelNode next)
+    {
+        yield return GameFeel.Wait(1.1f);
+
+        smooth = GameFeel.ReducedMotion ? 0f : 0.35f;
+        target = Limit(next.transform.position.x);
+    }
+
+    // Leaves room above the map for the top bar.
+    private void Fit()
+    {
+        fittedHeight = Screen.height;
+        cam.orthographicSize = PixelGrid.Size(height / (2f * (1f - TopSpace)));
+        SetX(target = Limit(target));
     }
 
     private void Update()
     {
+        if (Screen.height != fittedHeight) Fit();
+
         float move = Input.GetAxisRaw("Horizontal") * keySpeed * Time.deltaTime;
         move -= Input.mouseScrollDelta.y * wheelStep;
+        if (move != 0f) smooth = 0.08f; // the player takes over
         target = Limit(target + move);
 
         // Glides to its target, so one click of the mouse wheel is not a jump.
-        SetX(Mathf.SmoothDamp(transform.position.x, target, ref glide, 0.08f));
+        SetX(Mathf.SmoothDamp(x, target, ref glide, smooth));
     }
 
     private float Limit(float x)
@@ -70,10 +113,9 @@ public class MapCamera : MonoBehaviour
         return Mathf.Clamp(x, left + half, Mathf.Max(left + half, right - half));
     }
 
-    private void SetX(float x)
+    private void SetX(float value)
     {
-        Vector3 position = transform.position;
-        position.x = x;
-        transform.position = position;
+        x = value;
+        transform.position = PixelGrid.Snap(new Vector3(x, ground + cam.orthographicSize, -10f), cam.orthographicSize);
     }
 }

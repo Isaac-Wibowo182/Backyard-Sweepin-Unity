@@ -7,66 +7,69 @@ using UnityEngine.UI;
 /// </summary>
 public class MainMenuController : MonoBehaviour
 {
-    [Header("Scene to open when pressing Play (must be in File > Build Profiles / Build Settings)")]
+    [Header("Scene to open when pressing Continue (must be in File > Build Profiles / Build Settings)")]
     [SerializeField] private string mapSceneName = "Map";
 
     [Header("Buttons")]
-    [SerializeField] private Button playButton;
+    [SerializeField] private Button playButton; // a new run
+    [SerializeField] private Button continueButton;
+    [SerializeField] private Button settingsButton;
+    [SerializeField] private Button leaderboardButton;
     [SerializeField] private Button quitButton;
 
-    private bool isLoading;
+    private Transform canvas; // the menus open here
 
     private void Awake()
     {
         // If you came back from a paused game, make sure time is running again.
         Time.timeScale = 1f;
+        canvas = GetComponentInParent<Canvas>().transform;
 
-        if (playButton != null)
-        {
-            playButton.onClick.AddListener(OnPlayClicked);
-        }
-        else
-        {
-            Debug.LogError("MainMenuController: Play Button is not assigned.", this);
-        }
+        Connect(playButton, () => NewRunCard.Open(canvas));
+        Connect(continueButton, OnContinueClicked);
+        Connect(settingsButton, () => Popups.OpenSettings(canvas, false));
+        Connect(leaderboardButton, () => LeaderboardCard.Open(canvas));
+        Connect(quitButton, OnQuitClicked);
 
-        if (quitButton != null)
+        PixelUI.SetUsable(continueButton, GameProgress.InRun);
+
+        // Application.Quit() does nothing in a browser and is not allowed on iOS, so there is no button.
+        if (Application.platform == RuntimePlatform.WebGLPlayer || Application.platform == RuntimePlatform.IPhonePlayer)
         {
-            // Application.Quit() does nothing in a browser, so hide the button on WebGL (itch.io).
-            if (Application.platform == RuntimePlatform.WebGLPlayer)
-            {
-                quitButton.gameObject.SetActive(false);
-            }
-            else
-            {
-                quitButton.onClick.AddListener(OnQuitClicked);
-            }
+            quitButton.gameObject.SetActive(false);
         }
     }
 
-    private void OnDestroy()
+    private void Connect(Button button, UnityEngine.Events.UnityAction action)
     {
-        if (playButton != null) playButton.onClick.RemoveListener(OnPlayClicked);
-        if (quitButton != null) quitButton.onClick.RemoveListener(OnQuitClicked);
+        if (button == null)
+        {
+            Debug.LogError("MainMenuController: a button is not assigned.", this);
+            return;
+        }
+
+        button.onClick.AddListener(() => AudioManager.Play("click"));
+        button.onClick.AddListener(action);
     }
 
-    private void OnPlayClicked()
+    private void Update()
     {
-        if (isLoading) return; // ignore double clicks
+        if (Input.GetKeyDown(KeyCode.Escape)) Popups.Close();
+    }
+
+    private void OnContinueClicked()
+    {
+        if (!GameProgress.InRun)
+        {
+            AudioManager.Play("error"); // nothing to continue
+            return;
+        }
 
         if (!Application.CanStreamedLevelBeLoaded(mapSceneName))
         {
             Debug.LogError($"MainMenuController: scene '{mapSceneName}' is not in Build Settings or the name is wrong.", this);
             return;
         }
-
-        isLoading = true;
-        AudioManager.Play("click");
-
-        //if (GameSession.Instance != null)
-        //{
-        //    GameSession.Instance.ResetRun(); // new run = tiles dug back to 0
-        //}
 
         SceneTransition.Load(mapSceneName);
     }

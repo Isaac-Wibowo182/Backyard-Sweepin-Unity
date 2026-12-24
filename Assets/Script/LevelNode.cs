@@ -1,13 +1,13 @@
 using System.Collections;
 using UnityEngine;
 
-// Put on each of the 8 level markers on the map.
+// Put on each of the 8 level markers on the map. MapStreets makes copies of them for the other levels.
 [RequireComponent(typeof(SpriteRenderer), typeof(BoxCollider2D))]
 public class LevelNode : MonoBehaviour
 {
     private const float Pixel = 1f / 16f; // one art pixel on the map
 
-    [Range(1, 8)] public int level = 1;
+    public int level = 1;
 
     [Header("Look for each state")]
     public Sprite lockedSprite;
@@ -21,7 +21,19 @@ public class LevelNode : MonoBehaviour
     private float hop;
     private float shake;
 
-    private bool Unlocked => level <= GameProgress.Unlocked;
+    // The last marker stands for everything that comes after the last level.
+    private bool Endless => level > Levels.Last;
+
+    // Only the next level can be played. A clean yard stays clean.
+    private bool Playable => Endless ? GameProgress.Completed >= Levels.Last : level == GameProgress.Unlocked;
+
+    // Bosses have their own look.
+    public void PickPictures()
+    {
+        lockedSprite = GameArt.Icon(!Endless && Levels.IsBoss(level) ? "LevelLockedFinal" : "LevelLocked");
+        openSprite = GameArt.Icon(Endless ? "LevelEndless" : "LevelOpen" + level);
+        completedSprite = Endless ? openSprite : GameArt.Icon("LevelDone" + level);
+    }
 
     private void Start()
     {
@@ -33,10 +45,12 @@ public class LevelNode : MonoBehaviour
 
         if (LookAfter(GameProgress.Completed) != coin.sprite)
         {
-            // The completed level goes first, and that opens the next one.
-            StartCoroutine(TurnOver(0.45f + 0.3f * (level - seen - 1)));
+            // The completed level goes first, and that opens the next one. In a new run they all turn back.
+            bool backwards = seen > GameProgress.Completed;
+            float wait = backwards ? 0.08f * Mathf.Min(seen + 1 - level, 6) : level > GameProgress.Completed ? 0.3f : 0f;
+            StartCoroutine(TurnOver(0.45f + wait));
         }
-        else if (level == GameProgress.Unlocked && level > GameProgress.Completed)
+        else if (Playable)
         {
             StartCoroutine(Invite());
         }
@@ -103,7 +117,7 @@ public class LevelNode : MonoBehaviour
 
     private void OnMouseEnter()
     {
-        hovered = Unlocked && Input.mousePresent; // a finger does not hover
+        hovered = Playable && Input.mousePresent; // a finger does not hover
     }
 
     private void OnMouseExit()
@@ -114,7 +128,7 @@ public class LevelNode : MonoBehaviour
 
     private void OnMouseDown()
     {
-        if (Unlocked) pressed = true;
+        if (Playable) pressed = true;
         else StartCoroutine(GameFeel.Play(0.28f, t => shake = Mathf.Sin(t * Mathf.PI * 6f) * 2f * (1f - t))); // a short "no"
     }
 
@@ -125,11 +139,11 @@ public class LevelNode : MonoBehaviour
 
     private void OnMouseUpAsButton()
     {
-        if (Popups.IsOpen || !Unlocked || SceneTransition.Busy) return;
+        if (Popups.IsOpen || !Playable || SceneTransition.Busy) return;
 
         AudioManager.Play("click");
 
-        GameProgress.SelectedLevel = level;
-        SceneTransition.Load("MainGameLevel", Camera.main.WorldToScreenPoint(transform.position));
+        GameProgress.SelectedLevel = GameProgress.Unlocked;
+        SceneTransition.Load("MainGameLevel");
     }
 }

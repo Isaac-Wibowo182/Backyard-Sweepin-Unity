@@ -47,11 +47,11 @@ public class AudioManager : MonoBehaviour
         instance.sfx.volume = Master * Sfx;
     }
 
-    public static void Play(string name)
+    public static void Play(string name, float volume = 1f)
     {
         if (instance == null) return;
 
         AudioClip clip = Resources.Load<AudioClip>("Audio/" + name);
-        if (clip != null) instance.sfx.PlayOneShot(clip);
+        if (clip != null) instance.sfx.PlayOneShot(clip, volume);
     }
 }

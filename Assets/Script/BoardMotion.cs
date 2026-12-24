@@ -54,6 +54,9 @@ public class BoardMotion : MonoBehaviour
         });
     }
 
+    // When a tile at this distance is open, so a coin does not jump out of the grass.
+    public static float DigTime(float distance) => Wait(distance, 0.022f, 0.2f) + 0.08f;
+
     // After an explosion the other mines show up one after another, away from the blast.
     public void Uncover(Vector3Int cell, Tile old, float distance)
     {
@@ -76,13 +79,13 @@ public class BoardMotion : MonoBehaviour
         });
     }
 
-    // A flag is pulled out again. Quicker than planting it.
+    // A flag that is taken away tips over, falls down and is gone. The tile can be used all the time.
     public void Pull(Vector3Int cell, Tile flag)
     {
-        Leave(cell, flag, 0.1f, 0f, t =>
+        Leave(cell, flag, 0.34f, 0f, t =>
         {
-            float gone = GameFeel.EaseOut(t);
-            return Pose(0f, 5f * gone, 1f - 0.7f * gone);
+            float size = Mathf.Min(1f, (1f - t) * 3f + 0.2f); // only near the end
+            return Pose(5f * t, 20f * t - 42f * t * t, size, -100f * t);
         });
     }
 
@@ -164,8 +167,8 @@ public class BoardMotion : MonoBehaviour
     }
 
     // A tile that is moved by some art pixels and has another size.
-    private static Matrix4x4 Pose(float x, float y, float size)
+    private static Matrix4x4 Pose(float x, float y, float size, float turn = 0f)
     {
-        return Matrix4x4.TRS(new Vector3(x, y, 0f) / 16f, Quaternion.identity, new Vector3(size, size, 1f));
+        return Matrix4x4.TRS(new Vector3(x, y, 0f) / 16f, Quaternion.Euler(0f, 0f, turn), new Vector3(size, size, 1f));
     }
 }

@@ -1,10 +1,9 @@
 using System.Collections;
 using TMPro;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-// The wooden sign shown when a level is won or lost.
+// The wooden sign shown when a level is cleared. The end of a run has its own one: ScoreCard.
 public class EndLevelPopup : MonoBehaviour
 {
     [SerializeField] private Game game;
@@ -18,17 +17,13 @@ public class EndLevelPopup : MonoBehaviour
 
     [Header("Look")]
     [SerializeField] private Sprite winIcon;
-    [SerializeField] private Sprite loseIcon;
     [SerializeField] private Color winColor = Color.yellow;
-    [SerializeField] private Color loseColor = Color.red;
     [SerializeField] private float delay = 0.8f; // time to see the board first
 
     [Header("Movement")]
     [SerializeField] private RectTransform sign; // the wooden panel
     [SerializeField] private Image shade; // the dark layer behind it
 
-    private RectTransform mapRect;
-    private Vector2 mapPosition; // place beside the continue button
     private Vector2 signPlace;
     private Color shadeColor;
     private float lowered; // 0 is above the screen, 1 is in its place
@@ -37,17 +32,19 @@ public class EndLevelPopup : MonoBehaviour
     {
         signPlace = sign.anchoredPosition;
         shadeColor = shade.color;
-        mapRect = (RectTransform)mapButton.transform;
-        mapPosition = mapRect.anchoredPosition;
 
-        continueButton.onClick.AddListener(game.Continue);
-        mapButton.onClick.AddListener(game.OpenMap);
+        // Everything goes through the shop, so its button is alone in the middle.
+        RectTransform button = (RectTransform)continueButton.transform;
+        button.anchoredPosition = new Vector2(0f, button.anchoredPosition.y);
+        continueButton.onClick.AddListener(() => { AudioManager.Play("click"); game.Continue(); });
+        mapButton.gameObject.SetActive(false);
     }
 
-    public void Show(bool won, bool hasNext)
+    // The reward tells what the money is for.
+    public void Show(bool boss, string reward)
     {
         Hide();
-        StartCoroutine(ShowAfterDelay(won, hasNext));
+        StartCoroutine(ShowAfterDelay(boss, reward));
     }
 
     public void Hide(bool animate = false)
@@ -57,31 +54,20 @@ public class EndLevelPopup : MonoBehaviour
         else content.SetActive(false);
     }
 
-    private IEnumerator ShowAfterDelay(bool won, bool hasNext)
+    private IEnumerator ShowAfterDelay(bool boss, string reward)
     {
-        yield return new WaitForSeconds(delay);
+        yield return GameFeel.Wait(delay);
 
-        bool allClear = won && !hasNext;
-
-        icon.sprite = won ? winIcon : loseIcon;
-        title.color = won ? winColor : loseColor;
-        title.text = allClear ? "ALL CLEAR!" : won ? "LEVEL CLEAR!" : "BOOM!";
-        message.text = allClear ? "Every backyard is swept clean."
-            : won ? $"Level {GameProgress.SelectedLevel} is swept clean."
-            : "You dug up a mine.";
-        continueLabel.text = won ? "NEXT LEVEL" : "TRY AGAIN";
-
-        // After the last level there is only the map left to go to.
-        continueButton.gameObject.SetActive(!allClear);
-        mapRect.anchoredPosition = allClear ? new Vector2(0f, mapPosition.y) : mapPosition;
+        icon.sprite = winIcon;
+        title.color = winColor;
+        title.text = boss ? "BOSS BEATEN!" : "LEVEL CLEAR!";
+        message.text = PixelUI.Numbers($"Level {GameProgress.SelectedLevel} is swept clean.\n<color=#FFCD5C>{reward}</color>");
+        continueLabel.text = "SHOP";
         content.SetActive(true);
         Lower(0f);
 
-        // Lets Enter and the arrow keys work right away.
-        Button first = allClear ? mapButton : continueButton;
-        if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(first.gameObject);
-
-        if (won && !GameFeel.ReducedMotion) PixelBurst.Confetti(sign, signPlace, 0.17f); // when the sign lands
+        Sign.Select(continueButton); // so Enter works right away
+        if (!GameFeel.ReducedMotion) PixelBurst.Confetti(sign, signPlace, 0.17f); // when the sign lands
 
         // The sign drops in with everything on it, so the buttons can be used right away.
         yield return GameFeel.Play(0.38f, t => Lower(GameFeel.EaseOutBack(t, 0.7f)));

@@ -23,6 +23,7 @@ public class PressedLabel : MonoBehaviour
     private void Awake()
     {
         button = GetComponent<Button>();
+        if (label == null) label = (RectTransform)transform.GetChild(0); // a button made in code
         restPosition = label.anchoredPosition;
     }
 
