@@ -24,6 +24,7 @@ public class Board : MonoBehaviour
     public Sprite flagSprite; // the flag on its own, without the grass under it
 
     private Tile flag; // the same flag as a tile
+    private Tile blueFlag; // a mine that is known for sure
     private Tile[,] shown; // what every cell shows now
     private BoardMotion motion;
     private Tile seenMine; // see-through grass
@@ -41,6 +42,7 @@ public class Board : MonoBehaviour
         tilemap = GetComponent<Tilemap>();
         motion = BoardMotion.Above(tilemap);
         flag = MakeTile(flagSprite);
+        blueFlag = MakeTile(GameArt.Icon("BlueFlagTile"));
         seenMine = MakeTile(GameArt.Icon("seen_mine"));
         seenSafe = MakeTile(GameArt.Icon("seen_safe"));
         question = MakeTile(GameArt.Icon("hidden"));
@@ -146,6 +148,10 @@ public class Board : MonoBehaviour
         {
             motion.Plant(place, flag, after, distance);
         }
+        else if (after == blueFlag)
+        {
+            motion.Grow(place, after, distance);
+        }
         else if (after == tileUnknown && before != tileFlag)
         {
             motion.Grow(place, after, distance);
@@ -189,6 +195,8 @@ public class Board : MonoBehaviour
     {
         if(cell.revealed) {
           return GetRevealedTile(cell);
+        } else if(cell.blueFlag) {
+          return blueFlag;
         } else if(cell.flaged) {
           return tileFlag;
         } else if(cell.seen) {

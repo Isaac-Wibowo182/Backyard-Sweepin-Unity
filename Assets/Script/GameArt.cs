@@ -56,6 +56,16 @@ public class GameArt : ScriptableObject
         Sprite sprite;
         if (found.TryGetValue(name, out sprite) && sprite != null) return sprite;
 
+        // Pictures can also just lie in Assets/Resources/Items.
+        Texture2D picture = Resources.Load<Texture2D>("Items/" + name);
+        if (picture != null)
+        {
+            picture.filterMode = FilterMode.Point; // sharp pixels
+            sprite = Sprite.Create(picture, new Rect(0f, 0f, picture.width, picture.height), new Vector2(0.5f, 0.5f), picture.width);
+            sprite.name = name;
+            return found[name] = sprite;
+        }
+
         Debug.LogError($"GameArt has no picture called '{name}'.", Main);
         return null;
     }

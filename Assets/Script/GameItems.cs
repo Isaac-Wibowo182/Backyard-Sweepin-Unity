@@ -85,6 +85,12 @@ public partial class Game
 
     private void Use(Item item, Vector3Int p)
     {
+        if (IsWasted(item, p))
+        {
+            AudioManager.Play("error"); // the player keeps it
+            return;
+        }
+
         PrepareBoard(p);
         List<Vector2Int> cells = CellsFor(item, p);
         int dug = 0;
@@ -118,6 +124,23 @@ public partial class Game
                 foreach (Vector2Int c in PickCells(5, c => c.type != Cell.Type.Mine && !c.revealed && !c.flaged)) dug += Flood(c.x, c.y);
                 break;
 
+            case "BlueFlag":
+                AudioManager.Play("flag");
+                foreach (Vector2Int c in cells)
+                {
+                    if (state[c.x, c.y].revealed) continue;
+
+                    bool mine = state[c.x, c.y].type == Cell.Type.Mine;
+                    state[c.x, c.y].blueFlag = mine;
+                    state[c.x, c.y].flaged = mine; // also removes a wrong red flag
+                }
+                break;
+
+            case "SteelBall":
+                AudioManager.Play("sweep");
+                foreach (Vector2Int c in PickCells(1, IsNumberToDig)) dug += Flood(c.x, c.y);
+                break;
+
             case "goldflag":
                 if (state[p.x, p.y].type == Cell.Type.Mine && state[p.x, p.y].bigPart == 0)
                 {
@@ -143,6 +166,20 @@ public partial class Game
         else Run.Remove(item);
 
         AfterDigging(p, dug);
+    }
+
+    private static bool IsNumberToDig(Cell c) => c.type == Cell.Type.Number && !c.revealed && !c.flaged;
+
+    // True when a Blue Flag or a Steel Ball would do nothing.
+    private bool IsWasted(Item item, Vector3Int p)
+    {
+        if (item.id == "BlueFlag")
+        {
+            // Around the very first dig there are never mines.
+            return !minesPlaced || !CellsFor(item, p).Exists(c => !state[c.x, c.y].revealed && !state[c.x, c.y].blueFlag);
+        }
+
+        return item.id == "SteelBall" && minesPlaced && Where((x, y) => IsNumberToDig(state[x, y])).Count == 0;
     }
 
     // The tiles an item reaches when it is used on a tile.
@@ -192,6 +229,7 @@ public partial class Game
 
         state[c.x, c.y].type = Cell.Type.Empty;
         state[c.x, c.y].flaged = false;
+        state[c.x, c.y].blueFlag = false;
         mineGone = true;
         Run.CountMine();
         Burst(c, 0.55f);

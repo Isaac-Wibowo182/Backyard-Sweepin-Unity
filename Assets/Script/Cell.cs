@@ -15,6 +15,7 @@ public struct Cell
     public int number;
     public bool revealed;
     public bool flaged;
+    public bool blueFlag; // a mine confirmed by the Blue Flag item, always flaged too
     public bool exploded; // the player dug here
     public bool crater; // went off after that
     public bool money; // a coin is hidden here

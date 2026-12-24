@@ -42,6 +42,8 @@ public static class Items
         new Item("magnet", ItemKind.Active, "Magnet", 5, "Pulls 3 mines out of the ground, anywhere."),
         new Item("dog", ItemKind.Active, "Good Dog", 4, "Digs up 5 safe tiles for you."),
         new Item("meteor", ItemKind.Active, "Meteor", 9, "Hits 7x7 tiles. No mine survives that.", 3),
+        new Item("BlueFlag", ItemKind.Active, "Blue Flag", 5, "Marks every mine in 3x3 tiles for good, and takes wrong flags away.", 1),
+        new Item("SteelBall", ItemKind.Active, "Steel Ball", 3, "Rolls out and digs up a random number."),
 
         // Passive items work by themselves.
         new Item("luckycoin", ItemKind.Passive, "Lucky Coin", 5, "Every coin you dig up is worth $1 more."),

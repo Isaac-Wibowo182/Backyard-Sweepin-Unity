@@ -330,7 +330,7 @@ public partial class Game : MonoBehaviour
 
     private void Flag(Vector3Int p)
     {
-        if (!IsValid(p.x, p.y) || state[p.x, p.y].revealed) return;
+        if (!IsValid(p.x, p.y) || state[p.x, p.y].revealed || state[p.x, p.y].blueFlag) return;
 
         if (!state[p.x, p.y].flaged && MinesLeft <= 0)
         {
@@ -350,6 +350,8 @@ public partial class Game : MonoBehaviour
     private void Reveal(Vector3Int p)
     {
         if (!IsValid(p.x, p.y) || state[p.x, p.y].revealed) return;
+
+        if (state[p.x, p.y].blueFlag) return; // known mine
 
         if (state[p.x, p.y].flaged)
         {
