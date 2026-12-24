@@ -37,7 +37,7 @@ public static class ScoreCard
         AddRow(sign, 4, "coin", "Money earned", $"${score.money}");
         AddRow(sign, 5, "clock", "Time", Score.Clock(score.seconds));
 
-        Button go = PixelUI.Button(sign.Panel, won ? "KEEP GOING" : "TRY AGAIN", GameArt.Main.green, -245f, 710f, 470f, 104f, goOn);
+        Button go = PixelUI.Button(sign.Panel, won ? "KEEP GOING" : "NEW RUN", GameArt.Main.green, -245f, 710f, 470f, 104f, goOn);
         PixelUI.Button(sign.Panel, "MAIN MENU", GameArt.Main.wood, 245f, 710f, 470f, 104f, menu);
         Sign.Select(go);
         return sign;

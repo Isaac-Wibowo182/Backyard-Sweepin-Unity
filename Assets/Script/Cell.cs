@@ -19,6 +19,7 @@ public struct Cell
     public bool exploded; // the player dug here
     public bool crater; // went off after that
     public bool money; // a coin is hidden here
+    public bool heart; // 1 HP is hidden here
     public bool seen; // an x-ray flag shows what is under the grass
     public bool counted; // was dug before, so it does not count again when grass grew over it
     public bool hidden; // a boss shows a question mark instead of the number

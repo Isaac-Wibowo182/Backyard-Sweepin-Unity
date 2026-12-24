@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// What the player owns in this run: money, items and special flags.
+// What the player has in this run: HP, money, items and special flags.
 // The level and the digs of the run are in GameProgress.
 public static class Run
 {
@@ -16,6 +16,7 @@ public static class Run
     {
         public int difficulty = 1;
         public int money = 4;
+        public int hurt; // HP that is missing, so a save without it starts with full HP
         public List<string> active = new List<string>();
         public List<string> passive = new List<string>();
         public int goldFlags;
@@ -25,6 +26,7 @@ public static class Run
         public int level;
         public int dugHere;
         public int coinsHere;
+        public bool heart; // one is hidden there and was not found yet
 
         // For the score at the end.
         public string id = Guid.NewGuid().ToString("N");
@@ -44,6 +46,7 @@ public static class Run
             {
                 string text = PlayerPrefs.GetString(Key, "");
                 save = text == "" ? new Save() : JsonUtility.FromJson<Save>(text);
+                save.hurt = Mathf.Clamp(save.hurt, 0, Game.MaxHp - 1);
             }
 
             return save;
@@ -79,6 +82,32 @@ public static class Run
         PlayerPrefs.Save();
     }
 
+    // ---------- HP ----------
+
+    public static int Hp => Game.MaxHp - Data.hurt;
+    public static bool HeartHere => Data.heart;
+
+    // Takes 1 HP. Returns false when none is left.
+    public static bool Hurt()
+    {
+        Data.hurt++;
+        Store();
+        return Hp > 0;
+    }
+
+    // Gives 1 HP back. Returns false when none is missing.
+    public static bool Heal()
+    {
+        if (Data.hurt == 0) return false;
+
+        Data.hurt--;
+        Store();
+        return true;
+    }
+
+    // The heart in this yard was found, so it is not there again on another try.
+    public static void TakeHeart() => Data.heart = false;
+
     // ---------- Money ----------
 
     public static void Earn(int amount)
@@ -113,11 +142,18 @@ public static class Run
     public static bool HasRoom(ItemKind kind)
     {
         if (kind == ItemKind.Flag) return true;
+        if (kind == ItemKind.Heal) return Hp < Game.MaxHp;
         return Ids(kind).Count < (kind == ItemKind.Active ? ActiveSlots : PassiveSlots);
     }
 
     public static void Add(Item item)
     {
+        if (item.kind == ItemKind.Heal)
+        {
+            Heal(); // works right away, so there is nothing to keep
+            return;
+        }
+
         if (item.id == "goldflag") Data.goldFlags++;
         else if (item.id == "xrayflag") Data.xrayFlags++;
         else Ids(item.kind).Add(item.id);
@@ -144,13 +180,15 @@ public static class Run
 
     // ---------- The level that is being played ----------
 
-    public static void StartLevel(int level)
+    // Coming back to the same yard changes nothing, so leaving it does not help.
+    public static void StartLevel(int level, bool heart)
     {
         if (Data.level == level) return;
 
         Data.level = level;
         Data.dugHere = 0;
         Data.coinsHere = 0;
+        Data.heart = heart;
         Store();
     }
 

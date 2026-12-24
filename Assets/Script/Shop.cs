@@ -80,9 +80,13 @@ public class Shop : MonoBehaviour
         pool.RemoveAll(item => Run.Has(item.id));
         pool.AddRange(Items.ForSale(ItemKind.Active));
 
+        // First Aid takes one of the places, but only sometimes, and only when HP is missing.
+        bool aid = Run.HasRoom(ItemKind.Heal) && UnityEngine.Random.value < Game.FirstAidChance;
+        int aidPlace = aid ? UnityEngine.Random.Range(0, 3) : -1;
+
         for (int i = 0; i < 3 && pool.Count > 0; i++)
         {
-            Item item = pool[UnityEngine.Random.Range(0, pool.Count)];
+            Item item = i == aidPlace ? Items.Find("firstaid") : pool[UnityEngine.Random.Range(0, pool.Count)];
             pool.Remove(item);
             AddItem(item, (i - 1) * 400f);
         }
@@ -98,7 +102,8 @@ public class Shop : MonoBehaviour
         RectTransform card = PixelUI.Slot(goods, x, 108f, 376f, 420f).rectTransform;
         Image icon = PixelUI.Icon(card, item.id, 0f, 18f, 96f);
         PixelUI.Label(card, item.name, 38f, PixelUI.Gold, 0f, 118f, 350f, 44f);
-        PixelUI.Label(card, item.kind == ItemKind.Active ? "Use it once" : "Always works", 28f, PixelUI.Quiet, 0f, 160f, 350f, 32f);
+        string how = item.kind == ItemKind.Active ? "Use it once" : item.kind == ItemKind.Heal ? "Works right away" : "Always works";
+        PixelUI.Label(card, how, 28f, PixelUI.Quiet, 0f, 160f, 350f, 32f);
         PixelUI.Label(card, item.text, 31f, PixelUI.Cream, 0f, 198f, 344f, 114f);
         AddOffer(card, item, 1, icon, 0f, 320f, 200f);
     }
@@ -135,7 +140,11 @@ public class Shop : MonoBehaviour
         offer.left--;
         Run.Add(offer.item);
         AudioManager.Play("buy");
-        ItemBar.Welcome(offer.item, PixelUI.OnScreen(offer.icon.rectTransform));
+
+        Vector2 from = PixelUI.OnScreen(offer.icon.rectTransform);
+        if (offer.item.kind == ItemKind.Heal) Hearts.Fill(from);
+        else ItemBar.Welcome(offer.item, from);
+
         Refresh();
     }
 

@@ -49,10 +49,14 @@ public class UnlockToast : MonoBehaviour
 
     private void Show(Item item)
     {
-        Image panel = PixelUI.Panel(transform, -740f, 166f, 400f, 120f); // there is just enough room beside the score card
+        Image panel = PixelUI.Panel(transform, 740f, 166f, 400f, 120f); // there is just enough room beside the score card
         panel.raycastTarget = false;
         sign = panel.rectTransform;
-        sign.SetAsFirstSibling(); // comes out from behind the top bar
+
+        // Over the shop, but it comes out from behind the top bar.
+        Transform bar = transform.Find("TopBar");
+        sign.SetSiblingIndex(bar != null ? bar.GetSiblingIndex() : 0);
+
         group = sign.gameObject.AddComponent<CanvasGroup>();
         group.blocksRaycasts = false;
         place = sign.anchoredPosition;

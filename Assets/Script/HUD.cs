@@ -23,7 +23,10 @@ public class HUD : MonoBehaviour
     public static void Freeze(bool frozen)
     {
         Frozen = frozen;
-        if (!frozen && ItemBar.Instance != null) ItemBar.Instance.Refresh();
+        if (frozen) return;
+
+        if (ItemBar.Instance != null) ItemBar.Instance.Refresh();
+        Hearts.Refresh();
     }
 
     // Where coins fly to.
@@ -40,6 +43,7 @@ public class HUD : MonoBehaviour
         game = FindAnyObjectByType<Game>();
         gameObject.AddComponent<Popups>().Build(); // Settings menu
         gameObject.AddComponent<UnlockToast>();
+        Hearts.Create(transform);
 
         if (game != null)
         {

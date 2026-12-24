@@ -28,6 +28,7 @@ public partial class Game
     private void StartLevelItems()
     {
         foundMoney.Clear();
+        foundHeart = null;
         coinsHere = 0;
         dugHere = 0;
         scrapMoney = 0;
@@ -35,7 +36,7 @@ public partial class Game
         smiled = false;
         weedTime = 0f;
         mineGone = false;
-        Run.StartLevel(GameProgress.SelectedLevel);
+        Run.StartLevel(GameProgress.SelectedLevel, Random.value < HeartChance);
         ItemBar.Drop();
         if (ItemBar.Instance != null) ItemBar.Instance.Refresh();
     }
@@ -48,6 +49,7 @@ public partial class Game
         GenerateMines(first.x, first.y);
         GenerateNumbers();
         HideMoney();
+        HideHeart();
         HideNumbers(first);
 
         if (Has("binoculars")) { FlagMines(PickCells(2, c => c.type == Cell.Type.Mine)); ItemBar.Jump("binoculars"); }
@@ -223,7 +225,7 @@ public partial class Game
     {
         if (state[c.x, c.y].bigPart > 0)
         {
-            state[c.x, c.y].flaged = true; // too big, but now the player knows about it
+            FlagGiant(c); // too big, but now the player knows about it
             return;
         }
 
@@ -354,6 +356,7 @@ public partial class Game
         GameProgress.AddDug(Run.CountDug(dugHere));
 
         TakeMoney(from);
+        TakeHeart(from);
         CountCombo(from, dug);
         CountMinesLeft();
         CheckWinCondition();
@@ -439,6 +442,8 @@ public partial class Game
             text += $"  +${CigaretteMoney} Cigarettes";
             ItemBar.Jump("cigarettes");
         }
+
+        if (level.boss != null && Heal(new Vector2Int(lastDug.x, lastDug.y))) text += "  +1 HP";
 
         Run.Earn(total);
         return text;

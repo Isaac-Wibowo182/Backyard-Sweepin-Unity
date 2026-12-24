@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public enum ItemKind { Active, Passive, Flag }
+public enum ItemKind { Active, Passive, Flag, Heal }
 
 public class Item
 {
@@ -59,6 +59,9 @@ public static class Items
         new Item("fossil", ItemKind.Passive, "Dino Fossil", 8, "Coins from the ground are worth double."),
         new Item("satellite", ItemKind.Passive, "Crashed Satellite", 7, "After your first dig, 5 mines get a flag."),
         new Item("smiley", ItemKind.Passive, "Smiley", 10, "In every level, the first mine doesn't hurt you."),
+
+        // Works as soon as it is bought. How often the shop has it is in GameHealth.
+        new Item("firstaid", ItemKind.Heal, "First Aid", 5, "Gives you 1 HP back."),
 
         // Flags. The normal one is free.
         new Item("flag", ItemKind.Flag, "Flag", 0, "Marks a tile, so you can't dig it by accident.", 0),

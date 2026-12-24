@@ -33,6 +33,13 @@ public class EndLevelPopup : MonoBehaviour
         signPlace = sign.anchoredPosition;
         shadeColor = shade.color;
 
+        // Fills the room between the title and the button. A long text gets smaller, so it never runs into them.
+        message.rectTransform.sizeDelta = new Vector2(message.rectTransform.sizeDelta.x, 116f);
+        message.rectTransform.anchoredPosition += Vector2.down * 14f;
+        message.fontSizeMax = message.fontSize;
+        message.fontSizeMin = 18f;
+        message.enableAutoSizing = true;
+
         // Everything goes through the shop, so its button is alone in the middle.
         RectTransform button = (RectTransform)continueButton.transform;
         button.anchoredPosition = new Vector2(0f, button.anchoredPosition.y);

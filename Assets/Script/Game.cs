@@ -363,7 +363,9 @@ public partial class Game : MonoBehaviour
 
         PrepareBoard(p);
 
-        if (state[p.x, p.y].type == Cell.Type.Mine && !IsSaved(p))
+        bool hit = state[p.x, p.y].type == Cell.Type.Mine && !IsSaved(p);
+
+        if (hit && !SurvivesHit(p))
         {
             Explode(p.x, p.y);
             board.Draw(state, p);
@@ -375,7 +377,8 @@ public partial class Game : MonoBehaviour
         dug += GoldenShovel(p);
         AfterDigging(p, dug);
 
-        if (!won) AudioManager.Play(dug > 1 ? "sweep" : "dig");
+        if (hit) AfterHit();
+        else if (!won) AudioManager.Play(dug > 1 ? "sweep" : "dig");
     }
 
     // Reveals a cell; empty cells also open their neighbors. Uses a stack instead of recursion.
@@ -397,6 +400,9 @@ public partial class Game : MonoBehaviour
 
             state[p.x, p.y].revealed = true;
             if (cell.money) foundMoney.Add(p);
+            if (cell.heart) foundHeart = p;
+            state[p.x, p.y].money = false; // grass can grow back over this tile
+            state[p.x, p.y].heart = false;
             dug++;
 
             if (!cell.counted) dugHere++;
@@ -443,9 +449,9 @@ public partial class Game : MonoBehaviour
         won = false;
         Combo = 0;
         AudioManager.Play("boom");
-        Dugg.React(Dugg.Mood.Dizzy);
+        Dugg.React(Dugg.Mood.Dizzy, Mathf.Infinity);
 
-        // A mine ends the run: back to level 1. The top bar keeps the old numbers until the next one.
+        // No HP left, so the run is over: back to level 1. The top bar keeps the old numbers until the next one.
         Score score = Score.Now();
         HUD.Freeze(true);
         int place = GameProgress.ResetRun();

@@ -32,14 +32,14 @@ public class Dugg : MonoBehaviour
         instance.place = image.rectTransform.anchoredPosition;
     }
 
-    // Dizzy stays until the next run. Everything else is over after a moment.
+    // After this time he is calm again.
     public static void React(Mood mood, float seconds = 1.4f)
     {
         if (instance == null) return;
 
         bool isNew = mood != instance.mood;
         instance.mood = mood;
-        instance.moodLeft = mood == Mood.Dizzy ? Mathf.Infinity : seconds;
+        instance.moodLeft = seconds;
         instance.Draw();
 
         if (isNew && mood != Mood.Calm && !GameFeel.ReducedMotion)
